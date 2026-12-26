@@ -1,5 +1,27 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Nextlings
 
-# AWS hackathon
+Build with AI without losing the thread.
 
-Created in [T3 Code](https://t3.codes).
+Nextlings keeps your AI-built project organized on one living map, so you always know what's done, what's happening and what comes next.
+
+## Try it
+
+Open `nextlings/index.html` in a browser. That is the front page. "Try the sample" opens `nextlings/sample.html`.
+
+There is nothing to install and no build step: it is plain HTML, CSS and JavaScript.
+
+## What works today
+
+- The sample project: the map, "Next", answering questions, proof of finished work, and saving in your browser.
+- The sample project, Swimspot, is made up, and no AI is connected.
+- The Mac app, which is meant to fill in the map from your AI chats, is not built yet.
+
+## Where things are
+
+- `nextlings/`: the front page, the sample and the design system. Start with `nextlings/HANDOFF.md`.
+- `public/` and `amplify.jsonc`: a small test page for AWS Amplify.
+- `docs/proof.md`: how the AWS Amplify skill was set up and used.
+
+## Licence
+
+The code is under the MIT licence, see `LICENSE`. The fonts, Bebas Neue and Courier Prime, are under the SIL Open Font License. Their licence texts are beside them in `nextlings/design-system/fonts/`.

@@ -1,0 +1,25 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-26T15:15:59Z"
+ },
+ "title": "Nextlings",
+ "namespace": "Nextlings",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Juan",
+  "at": "2026-12-26T15:29:09Z",
+  "via": "Claude",
+  "note": "Nextlings theme: chicks, branch and nests, denser background"
+ }
+}

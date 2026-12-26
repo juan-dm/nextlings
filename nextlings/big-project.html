@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- A made-up big project, to try the map with: 10 nests, 80 tasks, no places typed in, and some very long names. Nothing is saved. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>Nextlings: big sample</title>
+<link rel="stylesheet" href="design-system/tokens.css"><link rel="stylesheet" href="design-system/components/bundle.css">
+<style>html,body{margin:0;height:100%;background:var(--ink)}#app{height:100vh;height:100dvh}</style></head>
+<body><div id="app"></div><script src="design-system/components/bundle.js"></script>
+<script>
+/* Made up. Builds the same project every time. Tasks have no `at`, as they would come from real threads */
+function bigProject(){
+ var stops=['Plan','Talk to people','Design','Accounts and sign-in','Map','Payments, refunds and invoices for clubs','Languages','Test','Launch','After launch'],
+ size=[6,5,8,14,9,12,7,8,6,5],by=['planner','designer','builder','checker','scout'],
+ verbs=['Write down','Draw','Build','Check','Ask about','Move','Clean up','Compare','Test','Explain'],
+ things=['the main list','every screen','the save button','sign-in links','the lake map','opening hours','the help page','photo uploads','old settings','the price table','club pages','error messages'],
+ tasks=[],prev=[],c=0;
+ stops.forEach(function(s,i){
+  var mine=[];
+  for(var j=0;j<size[i];j++,c++){
+   var id='t'+c,side=j%6===5,t={id:id,stop:i,by:by[c%5],title:verbs[c%10]+' '+things[(c*7)%12],say:'This is what I have so far. I will tell you when there is more.'};
+   if(side)t.side=true;else{t.needs=prev.length?[prev[j%prev.length]]:[];mine.push(id)}
+   if(i<3){t.done=true;t.viewed=true}
+   if(i===3&&j<5){t.done=true;t.viewed=true}
+   tasks.push(t);
+  }
+  prev=mine;
+ });
+ var find=function(stop,n){return tasks.filter(function(t){return t.stop===stop&&!t.side})[n]};
+ var a=find(3,6),b=find(3,7),d=find(3,8);
+ a.title='Let people who forgot which email address they used find their account again without asking support';
+ a.stuck={why:'The email service refuses my key, so I cannot send the test messages.',tried:'I made a new key and got the same answer.',fix:'Use the test inbox',then:'I use the test inbox for now.'};
+ b.title='Internationalisation-of-every-single-sign-in-message';
+ b.ask={q:'Should the sign-in page start in the language of the phone?',yes:'Yes, use the phone’s language',then:'Good, I do that.'};
+ d.title='Sign out everywhere after a password change';
+ var gave=['Notes from the first meeting with the three largest swimming clubs in the north','Logo','Lake photos','Price list','Old website','Safety rules','Club contacts','Translations','Interview answers'].map(function(n,i){return{id:'f'+i,name:n,kind:['File','Picture','12 pictures','List','Link'][i%5],url:'#',say:'You gave this at the start.',used:['t'+i*4,'t'+(i*4+1),'t'+(i*3+20)]}});
+ return {context:gave,name:'Swimspot for swimming clubs in every country',sample:true,agents:Nextlings.sample.agents,stops:stops.map(function(n){return{name:n}}),tasks:tasks};
+}
+Nextlings.Workspace(document.getElementById('app'),bigProject());
+</script></body></html>

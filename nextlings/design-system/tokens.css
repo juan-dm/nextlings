@@ -1,0 +1,29 @@
+/* Nextlings — generated from tokens.json */
+@font-face{font-family:"Bebas Neue";src:url("fonts/BebasNeue-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url("fonts/CourierPrime-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url("fonts/CourierPrime-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --ink: #000000;
+  --paper: #ffffff;
+  --ash: #b8b8b8;
+  --smoke: #8a8a8a;
+  --graphite: #545454;
+  --glyph: #1f1f1f;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-5: 20px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-blob: 40px;
+  --line: 3px;
+  --line-thin: 2px;
+  --font-display: "Bebas Neue", "Arial Narrow", sans-serif;
+  --font-body: "Courier Prime", "Courier New", monospace;
+}
+.title{font-family:var(--font-display);font-size:44px;line-height:44px;font-weight:400}
+.stop{font-family:var(--font-display);font-size:36px;line-height:32px;font-weight:400}
+.task{font-family:var(--font-display);font-size:23px;line-height:22px;font-weight:400}
+.speech{font-family:var(--font-body);font-size:15px;line-height:20px;font-weight:400}
+.label{font-family:var(--font-body);font-size:14px;line-height:18px;font-weight:700}

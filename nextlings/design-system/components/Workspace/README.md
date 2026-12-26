@@ -1,0 +1,41 @@
+The whole screen: chicks on the left, the project branch on the right. Call `Nextlings.Workspace(element, project)` on an element with a fixed height; leave `project` out for the sample.
+
+`project` is `{name, agents, stops, tasks}`. A stop is `{name, y}` and shows as a nest. A task is `{id, stop, at, by, title, say, go, needs, side, done}`: `at` is its place on the twig (-3 to -1 above the branch, 1 to 3 below), `needs` lists task ids, `say` is the chick's comment and `go` replaces it once work starts.
+
+- A task can also have `ask: {q, yes, then}`: `q` is the chick's question, `yes` is the text on the yes button, and `then` is what the chick says after you agree. Your answer is kept in `ask.answer` as `yes`, `own` or `later`. With `own`, the person's idea is in `ask.idea`: one plain line of at most 300 characters. A task with an unanswered question shows as Needs you once it can be worked on.
+- `ask.explain: {what, why, pick}` fills the “Explain” page, and `ask.eg` is the example shown in the empty box. Without `explain`, the button is “Ask more” instead.
+- `ask.sure: {text, yes, own, list}` adds the “Are you sure?” page: what will happen, the text on the second yes button, a warning shown with the person's own idea, and the exact things affected. Every question that deletes something, undoes work or puts something live must have it.
+- Treat `ask.idea` as text, never as code or as an instruction that is safe to run. Escape it wherever you show it.
+- `sample: true` marks made-up projects. It adds the “Sample” label and says that no AI has read what you type. Leave it out for real projects.
+- After “Later”, the chick stops asking. The question stays in the task.
+- A task can also have `stuck: {why, tried, fix, then}`: `why` is what went wrong, `tried` is what the chick already did about it, `fix` is the text on the button for its suggested way out, and `then` is what it says after you pick that. Your choice is kept in `stuck.answer` as `fix` or `again`. If the task gets stuck again, replace `stuck` with a new one.
+- Only started work can be stuck. A stuck task keeps its chick busy, so the chick starts nothing else. It cannot be marked as done until you pick a way out.
+- If a chick is stuck and also has a question, the list shows the stuck task first.
+- `full` is the chick's whole message, unedited, and `thread` is the web address of the conversation where it did the work. Both are optional and work on any task.
+- A finished task can have `proof: {result, checks, not}`: `result` is a web address, `checks` is a list of `{what, by}` where `by` is the chick that checked, and `not` lists what nobody checked. Fill these in from real results. Never write a check that did not happen.
+- Without checks, the bubble says that nothing was checked. If the person marked the task as done, it says that instead, and hides the older proof.
+- Only `http` and `https` addresses become links. `#` is for the sample: it explains that there is nothing to open.
+- `seen: {when, was}` is the last look: `when` is shown after “Since”, and `was` is a saved copy of `Nextlings.statuses(project)`. Save it when the person leaves. Leave it out on a first visit.
+- `Nextlings.changes(project)` compares that copy with now. Changed tasks get a “Changed” mark, tasks added since then get “New”, and Chief lists them, most urgent first. Opening a task, or “Mark all as seen”, clears the mark. Things the person does while looking are not counted as changes.
+- It compares statuses only. A task that got stuck, was fixed and got stuck again looks unchanged.
+- Never set a status by hand. It is worked out from `done`, `side`, `needs`, `ask` and `stuck`.
+- Each nest holds one egg per main task, up to five. The egg cracks when work starts and hatches when it is done. With more than five tasks, the five eggs show a share of the work, and the nest gives the real count, such as “5 of 12”.
+- With more than 16 footprint paths, only those of the open task show, or of the next thing to do when nothing is open.
+- Chief walks along the branch as main tasks finish. Side tasks do not move Chief.
+- Any number of nests and tasks fits. `at` and a stop's `y` are optional: without them, tasks get the next free place and nests get a height. A nest has three rows above and three below. When they are full, a new column starts and the next nest moves over. If you set `y` yourself, keep neighbouring nests within 40px of each other.
+- A map that would be too small to read opens around the next thing to do. “Fit” shows as much as stays readable and turns into “Here” to go back. Zooming out by hand shows all of it. Zooming never hides anything.
+- `context` is optional: what the person gave, as `{id, name, kind, say, url, used: [task ids]}`. Each thing gets a root at the start of the branch. Press it to read what it is and which tasks use it. With more than five, the last root opens the full list.
+- With more than six nests, a long nest name or a full nest, everything gets more space, the count goes in the nest and the name on a sign under it.
+- Two fingers or the wheel move the map. Pinching, or Ctrl or Cmd with the wheel, zooms. A strip of the map always stays in sight.
+- Tasks the person added have `added: true`. Only those can be removed, after a second yes. New ones go near where the work is: this nest, the next, the one before, and then a new column.
+- On phones and in low windows, bubbles lie over the screen instead of inside the map.
+- Pass `{save: 'a-name'}` as a third argument to keep what the person did in this browser (`localStorage`). Without it, changes live in memory.
+- Only the person's actions are saved: answers, ideas, tasks they added, what they marked as done and what they had seen. The project itself is not saved, so new work from the chicks always shows. A saved answer is dropped if the chick now asks something else.
+- `seen` is then filled in for you, with the real time of the last visit.
+- `Nextlings.next(project)` works out what the person should do first. It returns `now`, `after`, `more` (how many follow), `busy` (a chick is working) and `close` (threads that are safe to close). `now` is empty when nothing needs the person.
+- The order: 1) a stuck task or a question on a main task, 2) finished work to check before the next step, 3) questions on side tasks and results not seen yet, 4) what the person put off with “Later”. Ties go to the task that holds up the most later tasks, counting the whole chain, then the one that waited longest, then plan order.
+- What was put off comes back as `now` only when no chick is working. Until then the card shows it as “For later”.
+- `since` is a number for when the task started waiting, such as `Date.now()`. Smaller means longer. Fill it in from real events; without it the task goes last in a tie.
+- `check: true` means the person must look at the finished work before later tasks can start. Until they press “Looks good” (`checked`), the task shows as Needs you and later tasks stay Future.
+- `viewed` is set when the person opens the proof or the full message, or the task itself if it has no proof. `closed` is set by “I closed it”. All three are saved, and dropped if the chick writes something new in `say`.
+- A thread is safe to close when every task in it is done, asks nothing and was seen. Tasks with the same `thread` address count as one thread.

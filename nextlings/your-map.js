@@ -1,7 +1,12 @@
 /* Your own map. On the website you copy a message, and can paste what your AI wrote.
    Inside a project folder (live.js) it follows the map file that your AI keeps up to date. Everything stays in this browser */
 (function(){
- var N=window.Nextlings,R=window.NextlingsReader,KEY='nextlings:your-chats',MAP='your-map',page=document.getElementById('page'),chats=[],kept=true,
+ /* the chicks do more than software here, so they describe their work in general words */
+ var JOB={planner:'plans the work',designer:'shapes the look',builder:'makes things',checker:'finds mistakes',scout:'talks to people'},N=window.Nextlings,
+ /* Designer and Builder sound like software. In any other project they are called Artist and Maker */
+ NAME={designer:'Artist',builder:'Maker'},
+ whole=function(){var p=R.project(chats,[]);p.agents=N.sample.agents.map(function(a){return{id:a.id,name:!p.software&&NAME[a.id]||a.name,job:JOB[a.id]||a.job}});return p},
+ R=window.NextlingsReader,KEY='nextlings:your-chats',MAP='your-map',page=document.getElementById('page'),chats=[],kept=true,
  /* set by live.js when this page runs inside a project folder. Each project then has its own place in this browser */
  L=window.NextlingsLive,BASE=L?L.base:location.href.replace(/[^\/]*$/,'').replace(/[?#].*$/,''),
  /* the map file: wait (there is none yet), ok, or bad (I cannot read it) */
@@ -30,7 +35,7 @@
   if(!old||old.text!==text){
    var made=R.chat(old?old.letter:R.letter(chats),text,Date.now(),old);made.folder=L.name;
    if(old)chats[chats.indexOf(old)]=made;else chats.push(made);store();
-   if(screen){screen.update(R.project(chats,N.sample.agents),from());title()}
+   if(screen){screen.update(whole(),from());title()}
    else if(!old)map();
    else{var l=$('#live');if(l)l.textContent=liveText()}
   }
@@ -71,7 +76,7 @@
   if(!screen)return;var p=R.project(chats,[]),n=p.tasks.filter(function(t){return t.ask||t.stuck}).length;document.title=(live()&&n?'('+n+') ':'')+'Nextlings: '+p.name;
  }
  function map(){
-  var p=R.project(chats,N.sample.agents);
+  var p=whole();
   document.body.className='sk is-map';page.innerHTML='<div class="own"></div>';
   screen=N.Workspace(page.firstChild,p,{save:kept?MAP:'',home:BASE+'index.html',chats:from()});title();
  }

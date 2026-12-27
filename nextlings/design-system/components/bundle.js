@@ -122,7 +122,7 @@ function pack(p,fresh,drafts,now){
   if(t.done&&(t.viewed&&!t.old_v||t.checked||t.closed))o.look={say:t.say,viewed:!!t.viewed,checked:!!t.checked,closed:!!t.closed};
   if(t.ask&&t.ask.answer)o.ask={q:t.ask.q,answer:t.ask.answer,idea:t.ask.idea};
   if(t.stuck&&t.stuck.answer)o.stuck={why:t.stuck.why,answer:t.stuck.answer};
-  if(t.added)d.added.push({id:t.id,stop:t.stop,at:t.at,col:t.col,by:t.by,title:t.title});
+  if(t.added)d.added.push({id:t.id,stop:t.stop,nest:(p.stops[t.stop]||{}).name,at:t.at,col:t.col,by:t.by,title:t.title});
   if(Object.keys(o).length)d.tasks[t.id]=o;
   if(drafts[t.id])d.drafts[t.id]=drafts[t.id];
   if(t.id in fresh&&fresh[t.id]!==st[t.id]){left=true;if(fresh[t.id])d.seen.was[t.id]=fresh[t.id]}else d.seen.was[t.id]=st[t.id];
@@ -136,7 +136,7 @@ function unpack(p,d,now){
  (Array.isArray(d.added)?d.added:[]).forEach(function(a){
   var title=clean(own(a,'title')).slice(0,32);
   if(title&&/^new\d{1,6}$/.test(a.id)&&p.agents.some(function(x){return x.id===a.by})&&!p.tasks.some(function(t){return t.id===a.id}))
-   p.tasks.push({id:a.id,stop:a.stop,at:a.at,col:a.col,by:a.by,side:true,title:title,say:ADDED,added:true,old:false,done:false});
+   p.tasks.push({id:a.id,stop:(p.stops||[]).reduce(function(s,q,i){return q.name===a.nest?i:s},a.stop),at:a.at,col:a.col,by:a.by,side:true,title:title,say:ADDED,added:true,old:false,done:false});
  });
  p.tasks.forEach(function(t){
   var o=own(d.tasks,t.id),k=own(o,'ask'),x=own(o,'stuck'),w=clean(own(d.drafts,t.id));
@@ -362,7 +362,7 @@ function askHTML(p,t,page,hint,draft){
   body='<dl class="sk-read" tabindex="-1">'+[['What it is',e.what],['Why it matters',e.why],['What I recommend',e.pick]].map(function(x){return x[1]?'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>':''}).join('')+'</dl>';
   foot=yes+toPage('other','Another way',1)+toPage('more','Ask more',1)+later+back;
  }else{
-  body='<p class="sk-read" tabindex="-1">'+(p.sample?'In the real app, this opens a thread in T3 with the details filled in. This is only a sample of it.':t.chat?'Copy this question and paste it in your chat “'+esc(t.chat)+'”.':'Copy this question and paste it into the AI you use.')+'</p><div class="sk-thread">'+(p.sample?'<b>Sample, not a real thread</b>':'')+'<div class="sk-full" tabindex="0" role="region" aria-label="Your question">'+esc(questionText(p,t))+'</div></div><p class="sk-hint" role="status"></p>';
+  body='<p class="sk-read" tabindex="-1">'+(p.sample?'In the real app, this opens a new chat with the details filled in. This is only a sample of it.':t.chat?'Copy this question and paste it in your chat “'+esc(t.chat)+'”.':'Copy this question and paste it into the AI you use.')+'</p><div class="sk-thread">'+(p.sample?'<b>Sample, not a real thread</b>':'')+'<div class="sk-full" tabindex="0" role="region" aria-label="Your question">'+esc(questionText(p,t))+'</div></div><p class="sk-hint" role="status"></p>';
   foot='<button type="button" class="sk-btn" data-copy="1">Copy question</button>'+back;
  }
  return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+ASKING[page]+'</span></div></header>'+body+'<footer>'+foot+'</footer>';

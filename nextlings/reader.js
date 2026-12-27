@@ -2,15 +2,17 @@
    The map comes from a file in the project folder that the AI keeps up to date (setup), or from a pasted answer (MESSAGE).
    Plain text in, plain data out. Nothing in a pasted answer is ever run, and every text is escaped where it is shown (bundle.js) */
 (function(root){
+ /* the nests. The AI names the ones that fit the project (NESTS). These five are for apps and websites, and for maps without that line */
  var STAGES=['Plan','Design','Build','Test','Launch'],
- WHO={plan:'planner',design:'designer',code:'builder',check:'checker',people:'scout'},
+ /* `make` was called `code` until the nests could be anything. Older maps still say it */
+ WHO={plan:'planner',design:'designer',make:'builder',code:'builder',check:'checker',people:'scout'},
  STATUS=['done','working','needs me','stuck','not started','later'],
  /* how far along a task is, for when two chats say something else about it (see pick) */
  RANK={done:5,stuck:4,'needs me':4,working:3,'not started':2,later:1},
- TOP=['PROJECT','GOAL','CHAT','MISSING'],
+ TOP=['PROJECT','GOAL','NESTS','CHAT','MISSING'],
  ONE=['STAGE','STATUS','KIND','SAME AS','AFTER','NOTE','DETAILS','EVIDENCE','RESULT','QUESTION','OPTIONS','WHY','SUGGESTION','BECAUSE','CAREFUL','PROBLEM','TRIED','WAY OUT'],
  MANY=['CHECKED','NOT CHECKED'],
- MAX={text:100000,tasks:40,chats:12};
+ MAX={text:100000,tasks:40,chats:12,nests:8};
 
  var MESSAGE=[
   "Please turn this chat into a map of my project. I will paste your answer into Nextlings, a small app that shows me what is done, what is happening, what is waiting for me, and the one thing to do next. The app reads your answer line by line, so the exact form matters.",
@@ -42,9 +44,13 @@
   "- Never include passwords, keys, home or email addresses, phone numbers, or private details about people. The web addresses of my project are fine.",
   "",
   "WHAT THE WORDS MEAN",
-  "STAGE, pick one:",
+  "NESTS are the big steps of this project, from start to finish. The map draws one nest for each, and every task goes in one.",
+  "  For an app, a website or other software, always use these five: Plan | Design | Build | Test | Launch",
   "  Plan = deciding what to make. Design = how it looks and works. Build = making it. Test = trying and checking it. Launch = putting it out and telling people.",
-  "  A question belongs to the stage of the work that waits for the answer. A choice about the launch is Launch, not Plan.",
+  "  For anything else, such as a trip, a book, a course or an event, choose 3 to 6 steps that fit this project, in the order they happen. Use words I would use myself, in our language, 1 or 2 short words each, 12 letters at most. A nest is a step in time, not a topic, and its name says what happens there. \"Book\" is good. \"Prepare\" and \"Finish\" say nothing.",
+  "  The last nest is the moment it was all for, such as the journey, the party or the day the book is given. Keep that one, even if it has no task yet. Leave out any other step that has no work in it. If one step would hold far more tasks than the others, split it in two.",
+  "STAGE, pick one: a name from your NESTS line, spelled the same.",
+  "  A question belongs to the nest of the work that waits for the answer. A choice about the launch is Launch, not Plan.",
   "STATUS, pick one:",
   "  done = finished.",
   "  working = started, and you can go on without me.",
@@ -53,7 +59,7 @@
   "  not started = agreed or clearly needed, but nobody has begun.",
   "  later = a nice extra, or something I said can wait.",
   "KIND, pick one:",
-  "  plan = deciding and writing. design = how it looks. code = building. check = testing and finding mistakes. people = asking or telling people.",
+  "  plan = deciding and writing. design = how it looks. make = building, writing code, or doing the work itself. check = testing and finding mistakes. people = asking, booking with or telling people.",
   "",
   "THE FORM",
   "Answer with one code block and nothing before or after it. Write every label exactly as shown, in English, with each value on one line. Write the values in the language we use in this chat. Put an empty line between tasks. Number the tasks 1, 2, 3 in the order they happen.",
@@ -61,13 +67,14 @@
   "NEXTLINGS MAP 2",
   "PROJECT: the name of the project, 4 words at most",
   "GOAL: what I want in the end, in one sentence",
+  "NESTS: the big steps in order, with | between them",
   "CHAT: a name for this chat that I would recognise, 4 words at most",
   "MISSING: what you could not see or are unsure about (leave this line out if there is nothing)",
   "GIVEN: name | kind | what it is, in one sentence | numbers of the tasks that use it",
   "(one GIVEN line for each file, link, note, picture or list I gave you, 5 at most)",
   "",
   "TASK 1: a name that starts with a verb, 5 words at most",
-  "STAGE: one word from the list",
+  "STAGE: one name from the NESTS line",
   "STATUS: from the list",
   "KIND: one word from the list",
   "AFTER: numbers of the tasks that must be finished before this one can start (leave out if none)",
@@ -101,6 +108,7 @@
   "NEXTLINGS MAP 2",
   "PROJECT: Corner Bakery",
   "GOAL: Neighbours can order bread online and pick it up the next morning.",
+  "NESTS: Plan | Design | Build | Test | Launch",
   "CHAT: Order page",
   "GIVEN: Price list | File | The prices of all 14 breads. | 1, 2",
   "",
@@ -162,6 +170,7 @@
   "- Read the file again right before you change it, because other chats write in it too. Then change only the lines that are no longer true. Do not write the whole file again.",
   "- Keep the number and the name of a task, also when its status changes. Put a new task at the end, just above END OF MAP, with the next free number. Take a task out only if I dropped it.",
   "- When the status of a task changes, also update its NOTE, DETAILS and EVIDENCE, and take out the lines that belong to the old status.",
+  "- Keep the NESTS line as it is. Change it only if the project itself changed so much that a step is missing or wrong. Then also correct the STAGE of every task that used the old name.",
   "- Leave the tasks of other chats alone, unless you worked on them or know that they changed.",
   "- Never more than 30 tasks. If there are more, join old finished ones. Setting up or updating this map is never a task.",
   "- CHAT NAMES: every chat has its own name, so I can find it. Name this chat after the work in it, such as \"Contact page\", never after this map, and keep that name. A name that is already in the file belongs to another chat, unless you gave it yourself earlier in this chat. If this chat takes over a task, put its name there.",
@@ -170,7 +179,7 @@
   part('WHAT MAKES A GOOD MAP','THE FORM')+"THE FORM",
   "Write every label exactly as shown, in English, with each value on one line. Write the values in the language we use in our chat. Put an empty line between tasks.",
   "",
-  part('NEXTLINGS MAP 2','EXAMPLE').replace(/CHAT: a name[^\n]*\n/,'').replace('STAGE: one word','CHAT: a name for the chat that works on it, 4 words at most. See CHAT NAMES\nSTAGE: one word').trim()
+  part('NEXTLINGS MAP 2','EXAMPLE').replace(/CHAT: a name[^\n]*\n/,'').replace('STAGE: one name','CHAT: a name for the chat that works on it, 4 words at most. See CHAT NAMES\nSTAGE: one name').trim()
  ].join('\n'),
  /* while the app is only on this computer, it is copied into the project. A page may not load files from another folder everywhere */
  APP=['live.js','reader.js','your-map.js','your-map.css','home.css','favicon.svg','design-system/tokens.css','design-system/fonts/BebasNeue-Regular.woff2','design-system/fonts/CourierPrime-Regular.woff2','design-system/fonts/CourierPrime-Bold.woff2','design-system/components/bundle.js','design-system/components/bundle.css'],
@@ -179,7 +188,7 @@
   "",
   "Do these six things and nothing else:",
   "1. Save the text between the two lines of ===== word for word as .nextlings/rules.md in the main folder of this project.",
-  "2. Write .nextlings/map.js as those rules say. Use this whole chat, and the plans, notes and to-do lists in the folder. If there is hardly anything yet, a map with one or two tasks is fine.",
+  "2. Write .nextlings/map.js as those rules say. Use this whole chat, and the plans, notes and to-do lists in the folder. If there is hardly anything yet, a map with one or two tasks is fine. If this chat has only just begun, write the values and the nests in the language of my notes.",
   "3. "+(here?"Copy these files from "+here+" to .nextlings/app, in the same folders: "+APP.join(", ")+". Then save":"Save")+" these lines word for word as .nextlings/map.html:",
   "<!doctype html>",
   "<meta charset=\"utf-8\">",
@@ -203,6 +212,31 @@
  function bare(v){return String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
  function alike(a,b){var x=bare(a).split(' '),y=bare(b).split(' '),n=x.filter(function(w){return y.indexOf(w)>-1}).length;return n/Math.max(x.length,y.length)>=.5}
  function code(id){return id.toUpperCase()}
+
+ /* the names of the nests, from the line, or else from the tasks. Never fewer than two: then it is no path */
+ function nests(line,tasks){
+  var clear=function(l){return l.map(function(x){return plain(x,24).replace(/^\d+[.)]\s*/,'')}).filter(function(x,i,a){return bare(x)&&a.map(bare).indexOf(bare(x))===i}).slice(0,MAX.nests)},
+  l=clear(String(line||'').split(/\||→|->|>/)),own;
+  if(l.length<2){own=clear(tasks.map(function(t){return t.STAGE||''}));l=own.length>1&&tasks.filter(function(t){return find(STAGES,t.STAGE)<0}).length>tasks.length/2?own:STAGES}
+  return l.map(bare).join()===STAGES.map(bare).join()?STAGES:l;
+ }
+ /* which nest a task means: the same name, or the same first word (“Build phase”) */
+ function same(list,v){return list.map(bare).indexOf(bare(v))}
+ function find(list,v){
+  var a=list.map(bare),b=bare(v),i=same(list,v);
+  return i>-1||!b?i:a.map(function(x){return x.split(' ')[0]}).indexOf(b.split(' ')[0]);
+ }
+ /* several chats, one row of nests. The folder leads, else the first chat. A nest that only another chat has joins it when it holds a task,
+    right after the one that comes before it in that chat */
+ function join(list){
+  var out=list[0].nests.slice();
+  list.slice(1).forEach(function(r){r.nests.forEach(function(n,i){
+   if(same(out,n)>-1||!r.tasks.some(function(t){return t.stage===i})||out.length>=MAX.nests)return;
+   for(var k=i-1,at=-1;k>=0&&at<0;k--)at=same(out,r.nests[k]);
+   out.splice(at+1,0,n);
+  })});
+  return out;
+ }
 
  /* one answer -> what it says, line by line. Unknown lines are counted, never guessed */
  function read(text){
@@ -233,11 +267,14 @@
   });
   /* the made-up bakery from the message is not somebody's project */
   if(out.PROJECT==='Corner Bakery'&&out.tasks.every(function(t){return MESSAGE.indexOf(': '+t.title)>-1}))out.tasks=[];
-  out.tasks.forEach(function(t){
+  out.nests=nests(out.NESTS,out.tasks);
+  out.tasks.forEach(function(t,i){
+   t.stage=find(out.nests,t.STAGE);
+   /* a step that is not on the list: next to the task before it, and counted */
+   if(t.stage<0){t.stage=out.nests===STAGES?2:i?out.tasks[i-1].stage:0;out.odd++}
    var s=(t.STATUS||'').toLowerCase().replace(/[.\s]+$/,'');
    t.status=STATUS.filter(function(x){return s===x||s.indexOf(x)===0})[0]||(/^needs/.test(s)?'needs me':/^(in progress|started)/.test(s)?'working':'');
    if(!t.status){t.status='not started';out.odd++}
-   t.stage=STAGES.map(bare).indexOf(bare(t.STAGE).split(' ')[0]);if(t.stage<0){t.stage=2;out.odd++}
    t.by=WHO[bare(t.KIND).split(' ')[0]]||'planner';
    /* AFTER: 2, B4 -> own numbers, and codes of tasks from other chats */
    t.after=(t.AFTER||'').match(/\b[A-Za-z]?\d{1,3}\b/g)||[];
@@ -265,11 +302,13 @@
 
  /* all chats -> one project for the map */
  function project(chats,agents){
-  var all=[],by={},files=[],info=[];
+  var all=[],by={},files=[],info=[],said=chats.map(function(c){return{folder:c.folder,r:read(c.text)}}).filter(function(x){return x.r.tasks.length}).sort(function(a,b){return !!b.folder-!!a.folder}).map(function(x){return x.r}),stops=said.length?join(said):STAGES;
   chats.forEach(function(c){
    var r=read(c.text),own={},label=c.folder?plain(c.folder,40):plain(r.CHAT,40)||'Chat '+c.letter;
    info.push({letter:c.letter,name:label,live:!!c.folder,at:c.at,count:r.tasks.length,odd:r.odd,ended:r.ended,missing:r.MISSING||'',goal:r.GOAL||'',project:plain(r.PROJECT,40)});
-   r.tasks.forEach(function(t,i){own[t.n]=c.ids[i]});
+   r.tasks.forEach(function(t,i){own[t.n]=c.ids[i];
+    /* with too many nests, a task goes to the nearest one before it that is there */
+    for(var k=t.stage,at=-1;k>=0&&at<0;k--)at=same(stops,r.nests[k]);t.stage=Math.max(0,at)});
    r.tasks.forEach(function(t,i){t.id=c.ids[i];t.chat=c.folder&&plain(t.CHAT,40)||label;t.live=!!c.folder;t.at=c.at;t.needs=t.after.map(function(a){return /^\d/.test(a)?own[a]:a.toLowerCase()}).filter(Boolean);by[t.id]=t;all.push(t)});
    r.given.forEach(function(g){var f=files.filter(function(f){return bare(f.name)===bare(g.name)})[0],u=g.used.map(function(n){return own[n]}).filter(Boolean);if(f)f.used=f.used.concat(u);else files.push({id:'g'+files.length,name:g.name,kind:g.kind,say:g.say,used:u})});
   });
@@ -301,7 +340,7 @@
   });
   /* two tasks that wait for each other would both wait for ever: let go of the link that closes the circle */
   var state={};(function(){function go(t){state[t.id]=1;t.needs=t.needs.filter(function(n){if(state[n]===1)return false;if(!state[n])go(node[n]);return true});state[t.id]=2}tasks.forEach(function(t){if(!state[t.id])go(t)})})();
-  return {name:info.slice().sort(function(a,b){return b.at-a.at}).map(function(c){return c.project}).filter(Boolean)[0]||'My project',agents:agents,chats:info,stops:STAGES.map(function(n){return{name:n}}),
+  return {name:info.slice().sort(function(a,b){return b.at-a.at}).map(function(c){return c.project}).filter(Boolean)[0]||'My project',agents:agents,chats:info,software:STAGES.every(function(n){return same(stops,n)>-1}),stops:stops.map(function(n){return{name:n}}),
    context:files.map(function(f){f.used=f.used.map(top).filter(function(x,i,a){return a.indexOf(x)===i});return f}),
    tasks:tasks.map(function(x){return make(x.id,x.w,x.g,x.needs)})};
  }
@@ -338,8 +377,9 @@
    '\n- Write the whole map of this chat again, with the status as it is now.\n- Keep the same number and the same name for the same task, also when its status changed.\n- Give a new task a new number that is not in this list. Leave out a task only if we dropped it.\n\n';
   }
   var rest=p.tasks.filter(function(t){return !mine||t.id.charAt(0).toUpperCase()!==again});
-  if(rest.length)add+='ALREADY ON MY MAP FROM MY OTHER CHATS\n'+rest.map(function(t){return code(t.id)+' | '+word(t)+' | '+STAGES[t.stop]+' | '+t.title}).join('\n')+
+  if(rest.length)add+='ALREADY ON MY MAP FROM MY OTHER CHATS\n'+rest.map(function(t){return code(t.id)+' | '+word(t)+' | '+p.stops[t.stop].name+' | '+t.title}).join('\n')+
    '\n- If this chat says nothing about a task in this list, leave that task out. It stays on my map by itself.\n- If this chat worked on the same piece of work, write the task and add this line under STATUS, with the right code: SAME AS: '+code(rest[0].id)+'\n- If the list already knows more than this chat, for example "done" while this chat still waits for it, leave the task out.\n- It is only the same when finishing one also finishes the other. A task that is only related, or a part of it, is a new task.\n- In AFTER you can also use these codes, if a task in this chat really has to wait for one of them.\n\n';
+  add+='Use these nests, so all my chats fit on one map. Add one only if a task fits in none of them: '+p.stops.map(function(s){return s.name}).join(' | ')+'\n';
   add+='Use this name for the project, unless I gave it a new name in this chat: '+p.name+'\n\n';
   var cut=MESSAGE.lastIndexOf('Now write the map');
   return MESSAGE.slice(0,cut)+add+MESSAGE.slice(cut);

@@ -64,4 +64,29 @@ Visit: https://preview-7qup--amplify-ideas-test.amplify.app
 ✓ https://preview-7qup--amplify-ideas-test.amplify.app answers 200 after 1s
 ```
 
-This proves the setup with a test page only. Add the real app's deployment here once it is built.
+This first step proved the setup with a test page only.
+
+## 4. The real website (2026-12-27)
+
+Live: <https://nextlings.amplify.app>
+
+App: `nextlings`. Region: `eu-north-1` (Stockholm). Environment: `production`, after a test in `preview`. The AWS account is on the free plan. No backend.
+
+Claude Code used the `aws-amplify` skill again. From its `references/core-routes.md`: a plain site on Amplify cannot set response headers.
+So `publish.sh` puts the fonts inside a stylesheet for the page that runs in a visitor's own project folder.
+
+```bash
+./publish.sh              # aws amplifygen3 deploy --app nextlings --prebuilt <files> -e preview --region eu-north-1
+./publish.sh production   # the same with -e production
+```
+
+Output (shortened, console link removed):
+
+```text
+Deploying to App "nextlings"
+✓ Files uploaded in 0.6s
+✓ Deployment succeeded! (4.8s)
+Visit: https://nextlings.amplify.app
+```
+
+Checked after it: all 20 files online are the same as the local ones, and the front page, the sample and a map in a project folder work in Chrome.

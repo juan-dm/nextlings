@@ -360,3 +360,11 @@ a.sk-brand:focus-visible{outline-offset:-5px}
 @media(max-width:820px){.sk-from{margin-left:auto!important}}
 @media(max-height:540px) and (min-width:600px){.sk-head>div:first-child:has(.sk-from){max-width:55%}.sk .sk-from .sk-btn{height:36px}}
 .sk-thread.is-reply .sk-full{max-height:230px}
+/* a map to look at: nothing to add */
+.is-view .sk-add,.is-view [data-add]{display:none!important}
+/* whose map this is, and that nobody checked it, stays in sight on every screen */
+.is-view .sk-head>div:has(.sk-from){flex-wrap:wrap;max-width:none!important;gap:4px 14px}
+.is-view .sk-from{flex:1 1 300px!important;flex-wrap:nowrap;margin-left:0!important}
+.is-view .sk-from span{display:block!important;flex:0 1 auto;min-width:0}
+.is-view .sk-from .sk-btn{flex:none}
+@media(max-width:820px){.is-view .sk-from{display:contents!important}.is-view .sk-from span{order:3;flex:1 0 100%;font-size:12.5px;line-height:16px;color:var(--ash)}}

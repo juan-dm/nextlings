@@ -1,9 +1,12 @@
 /* What moves on the front page. One egg leaves the title, rolls to Chief and down the line of chats to whatever comes next,
    follows the thread, passes behind the map while it grows, and hatches at the end. Everything follows the scroll, so it also runs backwards. Without this file, or when someone
-   asks their computer for less motion, the page simply stands still with everything visible. */
+   asks their computer for less motion, the page simply stands still with everything visible.
+   Until the visitor moves for the first time, the page below the first screen is complete too: a picture of the whole page, or a program that reads it, never sees it half empty. */
 (function(){
  var N=window.Nextlings,$=function(q){return document.querySelector(q)},all=function(q,e){return Array.prototype.slice.call((e||document).querySelectorAll(q))};
  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,main=$('main'),E=N.shapes;
+ /* nobody has moved yet. After a reload the browser goes back to where the page was, so then it starts awake */
+ var visit=(performance.getEntriesByType('navigation')[0]||{}).type,still=!calm&&!scrollY&&visit!=='reload'&&visit!=='back_forward';
  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))},part=function(v,a,b){return clamp((v-a)/(b-a),0,1)},soft=function(p){return p*p*(3-2*p)};
  var egg=function(cls,d,extra){return '<svg class="'+cls+'" viewBox="-20 -23 40 46"><g stroke-linejoin="round" stroke-linecap="round">'+(d||'<path d="'+E.egg+'" fill="#fff" stroke="#fff" stroke-width="8"/><path d="'+E.egg+'" fill="#fff" stroke="#000" stroke-width="3"/>')+(extra||'')+'</g></svg>'};
  $('#egg').innerHTML=egg('wob');
@@ -39,13 +42,13 @@
   if(string.parentNode!==stage){stage.insertBefore(string,stage.firstChild);stage.insertBefore(egg0,string.nextSibling)}
   pile.fresh();
   if(!calm){
-   hold=Math.round(vh*1.5);run.style.height=hero.style.height='';stick.style.minHeight=stack?'':vh+'px';
+   hold=still?0:Math.round(vh*1.5);run.style.height=hero.style.height='';stick.style.minHeight=stack||vh>3000?'':vh+'px';
    var free=vh-stage.offsetHeight;
    stick.style.position=stack?'':'sticky';demo.style.position=stack?'sticky':'';
    stick.style.top=stack?'':Math.min(0,free)+'px';demo.style.top=stack?Math.round(free>0?Math.min(free/2,70):free)+'px':'';
    hero.style.height=stack?'':stick.offsetHeight+hold+'px';run.style.height=stack?demo.offsetHeight+hold+'px':'';
   }
-  if(!calm){travel=Math.round(vh*.95);live.style.position='sticky';live.style.top=Math.round((vh-live.offsetHeight)/2)+'px';pin.style.height=live.offsetHeight+travel+'px'}
+  if(!calm){travel=still?0:Math.round(vh*.95);live.style.position='sticky';live.style.top=Math.round((vh-live.offsetHeight)/2)+'px';pin.style.height=live.offsetHeight+travel+'px'}
   var tg=Y($('#tangle')),ol=Y($('.order ol')),story=Y($('.story')),lead=Y($('.lead')),pn=Y(pin),say=Y($('.say')),pts=Y($('.points')),bh=text($('.brood h2')),br=Y($('.brood')),ul=Y($('#brood'));
   slot=Y($('#brood li i'));
   var rail=tg.l+RAIL,g2=stack?edge:(say.r+pts.l)/2+4,g3=stack?edge:Math.max(g2,bh.r+48);
@@ -102,28 +105,30 @@
 
  /* ---- the eggs at the end ---- */
  var hatched=false,li=all('#brood li');
- if(!calm){
+ if(still)li.forEach(function(e){e.classList.add('out')});
+ function lay(){
   var crack='<path d="'+E.crack+'" fill="none" stroke="#000" stroke-width="3"/>',id=0;
   /* the shell breaks along the crack: the same egg, cut in two */
   var half=function(cls,poly){id++;return egg(cls+' full','<clipPath id="cut'+id+'"><path d="'+poly+'"/></clipPath><g clip-path="url(#cut'+id+')"><path d="'+E.egg+'" fill="#fff" stroke="#fff" stroke-width="8"/><path d="'+E.egg+'" fill="#fff" stroke="#000" stroke-width="3"/></g>')};
   li.forEach(function(e,i){var s=document.createElement('span');s.className='shell';var c=E.crack.slice(7);
    s.innerHTML=half('low','M-30 -4L-12 -4'+c+'L30 0V30H-30Z')+half('cap','M-30 -4L-12 -4'+c+'L30 0V-30H-30Z')+egg('crack',crack)+egg('dash','<path d="'+E.egg+'" fill="#000" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="6 5"/>');
-   e.querySelector('i').appendChild(s);if(!i)e.classList.add('empty')});
+   e.querySelector('i').appendChild(s);e.classList.remove('out');if(!i)e.classList.add('empty')});
  }
  function hatch(){hatched=true;li[0].classList.remove('empty');$('#egg').style.visibility='hidden';li.forEach(function(e,i){setTimeout(function(){e.classList.add('shake')},i*170);setTimeout(function(){e.classList.remove('shake');e.classList.add('out')},i*170+800)})}
 
  /* ---- one frame ---- */
- var now=scrollY,ticking=false,rules=all('.order li');
+ var now=scrollY,ticking=false,rules=all('.order li'),cue=$('#cue');
  function draw(s){
-  var l=along(s),g=l<segs[1].at?segs[0]:l<segs[2].at?segs[1]:segs[2],q=g.path.getPointAtLength(l-g.at),big=way.length>1?soft(part(l,way[way.length-2].l,len)):0,w=innerWidth<=620?24:44;
+  var l=still?0:along(s),g=l<segs[1].at?segs[0]:l<segs[2].at?segs[1]:segs[2],q=g.path.getPointAtLength(l-g.at),big=way.length>1?soft(part(l,way[way.length-2].l,len)):0,w=innerWidth<=620?24:44;
   segs.forEach(function(e){e.path.style.strokeDasharray=e.len+' '+(e.len+9);e.path.style.strokeDashoffset=(e.len-clamp(l-e.at,0,e.len)).toFixed(1);e.path.style.visibility=l>e.at?'':'hidden'});
   egg0.style.visibility=g.egg===egg0?'':'hidden';$('#egg').style.visibility=g.egg===egg0||hatched?'hidden':'';
+  cue.classList.toggle('gone',scrollY>24);
   var pp=hold?part(s,pinS,pinS+hold):0,n=pile.steps;pile.show(part(pp,0,IN),pp<IN+.04?-1:Math.min(n,Math.floor((pp-IN-.04)/STEP*n+1e-6)));
   g.egg.style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px) rotate('+(l*.7*(1-big)+Math.round(len*.7/360)*360*big).toFixed(1)+'deg) scale('+(1+big*(84/w-1)).toFixed(3)+')';
   tangle(1-soft(part(s,tangleAt[0],tangleAt[1])));
   var top=main.getBoundingClientRect().top;rules.forEach(function(e){e.classList.toggle('on',g===segs[2]&&q.y+top>e.getBoundingClientRect().top+10)});
-  grow(part(s,growAt[0],growAt[1]));
-  if(!hatched&&l>=len-1)hatch();
+  grow(still?1:part(s,growAt[0],growAt[1]));
+  if(!hatched&&!still&&l>=len-1)hatch();
  }
  function tick(){var d=scrollY-now;now=Math.abs(d)<.5||Math.abs(d)>innerHeight*2?scrollY:now+d*.2;draw(now);if(now!==scrollY)requestAnimationFrame(tick);else ticking=false}
  function wake(){if(!ticking){ticking=true;requestAnimationFrame(tick)}}
@@ -131,6 +136,15 @@
  start();document.fonts&&document.fonts.ready.then(start);window.addEventListener('load',start);window.addEventListener('resize',function(){requestAnimationFrame(start)});
  if(calm)return;
  window.addEventListener('scroll',wake,{passive:true});
+
+ /* a click on “Scroll to follow the egg” plays the first screen at reading speed. Any move of your own takes over */
+ var play=0,halt=function(){cancelAnimationFrame(play);play=0};
+ ['wheel','touchstart','pointerdown','keydown'].forEach(function(n){window.addEventListener(n,halt,{passive:true})});
+ cue.addEventListener('click',function(e){
+  e.preventDefault();if(still)up();halt();
+  var from=scrollY,to=$('#why').getBoundingClientRect().top+scrollY,t0=0,long=Math.max(5000,(to-from)*3.4);
+  play=requestAnimationFrame(function step(t){t0=t0||t;var p=clamp((t-t0)/long,0,1);scrollTo({top:from+(to-from)*p,behavior:'instant'});play=p<1?requestAnimationFrame(step):0});
+ });
 
  /* ---- once, when you get there ---- */
  function seen(e,much,f){var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){o.disconnect();f()}},{threshold:much});o.observe(e)}
@@ -140,7 +154,9 @@
  var ring=setInterval(function(){if(calls>5)return clearInterval(ring);if(scrollY>pinS+8)return;var e=chats[[0,3,1,2][calls++%4]];e.classList.add('call');setTimeout(function(){e.classList.remove('call')},520)},1900);
  /* the question gets its answer, then comes back */
  var say=$('#say'),id2=say.dataset.task;
- if(id2){
+ function ready(){
+  lay();
+  if(!id2)return;
   say.classList.add('wait');
   seen(say,.6,function(){
    say.style.minHeight=say.offsetHeight+'px';say.classList.remove('wait');
@@ -152,4 +168,9 @@
  var walk=$('#walk');N.AgentSticker(walk,'chief',54);walk.innerHTML='<i>'+walk.innerHTML+'</i>';
  for(var f=0;f<26;f++)walk.insertAdjacentHTML('beforeend','<svg class="foot" viewBox="-8 -8 16 16" style="--at:'+(f/26+.04).toFixed(3)+';left:'+(f/26*95+1).toFixed(1)+'%;bottom:'+(f%2?1:9)+'px"><path d="'+E.foot+'"/></svg>');
  seen(walk,1,function(){walk.classList.add('off')});
+ var signs=['pointermove','pointerdown','touchstart','wheel','keydown','scroll'];
+ function up(){signs.forEach(function(n){window.removeEventListener(n,up)});still=false;now=scrollY;ready();start()}
+ if(still){
+  signs.forEach(function(n){window.addEventListener(n,up,{passive:true})});
+ }else ready();
 })();

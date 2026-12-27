@@ -244,15 +244,16 @@ function nextWhy(p,x){
  return 'It is finished, but you have not seen the result yet.';
 }
 function nextHTML(p,x){
- var a=x.after,c=x.close.length,link=function(id,txt){return '<button type="button" class="sk-quiet" data-next="'+esc(id)+'">'+esc(txt)+'</button>'},t,why,mine=p.tasks.filter(replied),due=mine[0],paste=due&&!x.now;
+ /* view: a map to look at. Nothing can be answered, added or closed there */
+ var a=x.after,c=p.view?0:x.close.length,link=function(id,txt){return '<button type="button" class="sk-quiet" data-next="'+esc(id)+'">'+esc(txt)+'</button>'},t,why,mine=p.tasks.filter(replied),due=mine[0],paste=due&&!x.now;
  if(x.now){t=nextTitle(p,x.now)+': '+x.now.task.title;why=nextWhy(p,x.now)}
  else if(paste){t='Paste your answer in your chat';why='It is about “'+clip(due.title)+'”'+(mine.length>1?', and '+(mine.length-1)+' more '+(mine.length===2?'answer is':'answers are')+' waiting too':'')+'. '+(due.live?'The map moves on by itself.':'Then update that chat here, so the map moves on.')}
  else{
   var w=p.tasks.filter(function(t){return statuses(p)[t.id]==='doing'}),all=p.tasks.every(function(t){return t.side||fin(t)});
   t='Nothing needs you right now';
-  why=w.length?who(p,w[0])+' is working on “'+clip(w[0].title)+'”'+(w.length>1?', and '+(w.length-1)+' more '+(w.length===2?'task is':'tasks are')+' in progress':'')+'. If something needs you, it shows up here.':all?'The whole plan is finished.':p.chats?p.chats.some(function(c){return c.live})?'When your AI changes something, it shows up here by itself.':'When a chat has moved on, update it here to see what changed.':'No chick is working either. Open a task on the branch to see what it waits for.';
+  why=w.length?who(p,w[0])+' is working on “'+clip(w[0].title)+'”'+(w.length>1?', and '+(w.length-1)+' more '+(w.length===2?'task is':'tasks are')+' in progress':'')+'. If something needs you, it shows up here.':all?'The whole plan is finished.':p.view?'Open a task on the branch to see what it is about.':p.chats?p.chats.some(function(c){return c.live})?'When your AI changes something, it shows up here by itself.':'When a chat has moved on, update it here to see what changed.':'No chick is working either. Open a task on the branch to see what it waits for.';
  }
- return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now||paste?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+((x.now?x.now.task:paste?due:{}).chat?'<b>In your chat “'+esc((x.now?x.now.task:due).chat)+'”:</b> ':'')+esc(why)+'</p></div>'+
+ return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now||paste?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+((x.now?x.now.task:paste?due:{}).chat?'<b>'+(p.view?'Chat':'In your chat')+' “'+esc((x.now?x.now.task:due).chat)+'”:</b> ':'')+esc(why)+'</p></div>'+
  (x.now||paste?'<button type="button" class="sk-btn" data-next="'+esc((x.now?x.now.task:due).id)+'">Take me there</button>':'')+
  '<div class="sk-after">'+(x.now?'<span>'+(a?'After that: '+esc(nextTitle(p,a).replace(/^./,function(l){return l.toLowerCase()}))+(a.later?', which you put off':'')+'.'+(x.more?' Then '+x.more+' more.':''):due?'After that: paste your '+(mine.length>1?mine.length+' answers in your chats.':'answer about “'+esc(clip(due.title))+'” in your chat.'):'After that, nothing else needs you.')+'</span>':a?link(a.task.id,'For later: '+clip(a.task.title))+(x.more?'<span>and '+x.more+' more</span>':''):'')+
  (c?link('close',c+(c===1?' thread is':' threads are')+' safe to close'):'')+'</div>';
@@ -360,7 +361,7 @@ function askHTML(p,t,page,hint,draft){
   foot='<button type="button" class="sk-btn" data-act="own">Yes, do it</button>'+toPage('other','Edit',1)+back;
  }else if(page==='explain'){
   body='<dl class="sk-read" tabindex="-1">'+[['What it is',e.what],['Why it matters',e.why],['What I recommend',e.pick]].map(function(x){return x[1]?'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>':''}).join('')+'</dl>';
-  foot=yes+toPage('other','Another way',1)+toPage('more','Ask more',1)+later+back;
+  foot=p.view?back:yes+toPage('other','Another way',1)+toPage('more','Ask more',1)+later+back;
  }else{
   body='<p class="sk-read" tabindex="-1">'+(p.sample?'In the real app, this opens a new chat with the details filled in. This is only a sample of it.':t.chat?'Copy this question and paste it in your chat “'+esc(t.chat)+'”.':'Copy this question and paste it into the AI you use.')+'</p><div class="sk-thread">'+(p.sample?'<b>Sample, not a real thread</b>':'')+'<div class="sk-full" tabindex="0" role="region" aria-label="Your question">'+esc(questionText(p,t))+'</div></div><p class="sk-hint" role="status"></p>';
   foot='<button type="button" class="sk-btn" data-copy="1">Copy question</button>'+back;
@@ -401,7 +402,7 @@ function bubbleHTML(p,t,st,was,page,hint,draft){
  var s=st[t.id],chk=unchecked(t),sure=t.done&&!t.mine&&t.proof&&(t.proof.checks||[]).length,way=(s==='doing'||replied(t))&&t.stuck?t.stuck.answer:'',ans=t.ask&&!t.done&&s!=='future'?t.ask.answer||'none':'',btn=function(act,txt,alt){return '<button type="button" class="sk-btn'+(alt?' alt':'')+'" data-act="'+act+'">'+esc(txt)+'</button>'};
  return '<header>'+sticker(a.id,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+esc(a.name)+', '+WORDS[st[t.id]].toLowerCase()+'</span></div></header>'+
  '<p>'+esc(line(t,st[t.id]))+'</p>'+(t.full&&!t.mine?'<button type="button" class="sk-more" data-page="full">'+(t.chat?'Read more':'Read full message')+'</button>':'')+'<dl>'+(t.chat?'<dt>Chat</dt><dd>'+esc(t.chat)+'. An AI wrote this, so it can be wrong.</dd>':'')+(was===undefined?'':'<dt>While you were away</dt><dd>Before: '+before(was)+'<br>Now: '+WORDS[s]+'</dd>')+(t.done?'<dt>Proof</dt><dd>'+esc(trust(p,t))+'</dd>':'')+(s==='stuck'&&t.stuck.tried?'<dt>Already tried</dt><dd>'+esc(t.stuck.tried)+'</dd>':'')+(way?'<dt>Your answer</dt><dd>'+esc(way==='fix'?t.stuck.fix:AGAIN)+'</dd>':ans==='yes'?'<dt>Your answer</dt><dd>'+esc(t.ask.yes)+'</dd>':ans==='own'?'<dt>Your answer</dt><dd>“<bdi>'+esc(t.ask.idea)+'</bdi>”</dd>':ans==='later'?'<dt>Your answer</dt><dd>Later. I will not ask again, but you can say yes here.</dd>':'')+(need.length?'<dt>Needs first</dt><dd>'+names(need)+'</dd>':'')+(opens.length?'<dt>Leads to</dt><dd>'+names(opens)+'</dd>':'')+'</dl>'+
- '<footer>'+(s==='stuck'?btn('fix',t.stuck.fix)+btn('again',AGAIN,1):ans==='none'||ans==='later'?btn('yes',t.ask.yes)+toPage('other','Another way',1)+(t.ask.explain?toPage('explain','Explain',1):toPage('more','Ask more',1))+(ans==='none'?'<button type="button" class="sk-quiet" data-act="later">Later</button>':''):s==='future'?'':(chk?btn('ok','Looks good'):'')+(sure?'<button type="button" class="sk-btn'+(chk?' alt':'')+'" data-page="proof">See proof</button>':'')+btn('toggle',t.done?'Reopen task':'Mark as done',sure||chk||replied(t))+(replied(t)?toPage('send','Copy my answer'):'')+(way||replied(t)||ans==='yes'||ans==='own'?btn('undo','Change answer',1):''))+(t.added?toPage('remove','Remove task',1):'')+btn('close','Close',1)+'</footer>';
+ '<footer>'+(p.view?(ans&&t.ask.explain?toPage('explain','Explain'):'')+(sure?toPage('proof','See proof'):''):s==='stuck'?btn('fix',t.stuck.fix)+btn('again',AGAIN,1):ans==='none'||ans==='later'?btn('yes',t.ask.yes)+toPage('other','Another way',1)+(t.ask.explain?toPage('explain','Explain',1):toPage('more','Ask more',1))+(ans==='none'?'<button type="button" class="sk-quiet" data-act="later">Later</button>':''):s==='future'?'':(chk?btn('ok','Looks good'):'')+(sure?'<button type="button" class="sk-btn'+(chk?' alt':'')+'" data-page="proof">See proof</button>':'')+btn('toggle',t.done?'Reopen task':'Mark as done',sure||chk||replied(t))+(replied(t)?toPage('send','Copy my answer'):'')+(way||replied(t)||ans==='yes'||ans==='own'?btn('undo','Change answer',1):''))+(t.added?toPage('remove','Remove task',1):'')+btn('close','Close',1)+'</footer>';
 }
 
 /* ---------- Drawing the tree ---------- */
@@ -540,7 +541,7 @@ function mount(el,project,opt){
  }
  /* start from the project as it is now, then add what was saved */
  function load(){
-  p=JSON.parse(JSON.stringify(project||SAMPLE));drafts={};n=0;
+  p=JSON.parse(JSON.stringify(project||SAMPLE));drafts={};n=0;p.view=!!(opt&&opt.view);
   p.tasks.forEach(function(t){t.done=!!t.done;t.old=t.done;t.old_v=!!t.viewed});
   var d=key&&read();if(d)drafts=unpack(p,d,Date.now());
   p.tasks.forEach(function(t){if(t.added)n=Math.max(n,+t.id.slice(3))});
@@ -548,9 +549,9 @@ function mount(el,project,opt){
  }
  load();
  el.classList.add('sk');
- el.innerHTML='<div class="sk-app"><section class="sk-next" aria-label="What to do next"><span class="sk-sr" role="status"></span><div class="sk-next-in"></div></section><aside class="sk-rail" aria-label="Your agents">'+(opt&&opt.home?'<a class="sk-brand" href="'+esc(opt.home)+'">':'<div class="sk-brand">')+LOGO+'Nextlings'+(p.sample?'<span class="sk-sample">Sample</span>':p.chats?'<span class="sk-sample">Your map</span>':'')+(opt&&opt.home?'</a>':'</div>')+'<div class="sk-agents"></div>'+
+ el.innerHTML='<div class="sk-app'+(opt&&opt.view?' is-view':'')+'"><section class="sk-next" aria-label="What to do next"><span class="sk-sr" role="status"></span><div class="sk-next-in"></div></section><aside class="sk-rail" aria-label="Your agents">'+(opt&&opt.home?'<a class="sk-brand" href="'+esc(opt.home)+'">':'<div class="sk-brand">')+LOGO+'Nextlings'+(p.sample?'<span class="sk-sample">Sample</span>':opt&&opt.view?'<span class="sk-sample">'+esc(opt.view)+'</span>':p.chats?'<span class="sk-sample">Your map</span>':'')+(opt&&opt.home?'</a>':'</div>')+'<div class="sk-agents"></div>'+
  '<form class="sk-add"><label class="sk-label" for="sk-in">Add a side task</label><div><input id="sk-in" maxlength="32" autocomplete="off" placeholder="Something small"><button class="sk-btn">Add</button></div><p class="sk-note" role="status"></p><button type="button" class="sk-quiet" data-add="close">Close</button></form>'+(key?'<p class="sk-saved"><span role="status"></span>'+(p.sample?'<button type="button" data-reset="ask">Start over</button>':'')+'</p>':'')+'</aside>'+
- '<main class="sk-main"><div class="sk-head"><div><h1 class="'+long(p.name,18)+'" title="'+esc(p.name)+'">'+esc(p.name)+'</h1>'+(p.sample?'<span class="sk-sample">Sample</span>':'')+(key&&p.sample?'<button type="button" class="sk-over" data-reset="ask">Start over</button>':'')+(opt&&opt.chats?'<p class="sk-from"><span>'+esc(opt.chats.text)+'</span><button type="button" class="sk-btn is-ink" data-chats="1">'+esc(opt.chats.label||'Add or update a chat')+'</button></p>':'')+'</div><div class="sk-filters" role="group" aria-label="Show"></div></div>'+
+ '<main class="sk-main"><div class="sk-head"><div><h1 class="'+long(p.name,18)+'" title="'+esc(p.name)+'">'+esc(p.name)+'</h1>'+(p.sample?'<span class="sk-sample">Sample</span>':'')+(key&&p.sample?'<button type="button" class="sk-over" data-reset="ask">Start over</button>':'')+(opt&&opt.chats?'<p class="sk-from"><span>'+esc(opt.chats.text)+'</span><button type="button" class="sk-btn is-ink" data-chats="1">'+esc(opt.chats.label||'Add or update a chat')+'</button>'+(opt.chats.share?'<button type="button" class="sk-btn is-ink" data-share="1">Share this map</button>':'')+'</p>':'')+'</div><div class="sk-filters" role="group" aria-label="Show"></div></div>'+
  '<div class="sk-view"><div class="sk-world"></div><div class="sk-zoom"><button type="button" class="sk-btn is-ink" data-z="out" aria-label="Zoom out">−</button><button type="button" class="sk-btn is-ink" data-z="in" aria-label="Zoom in">+</button><button type="button" class="sk-btn is-ink" data-z="fit">Fit</button><button type="button" class="sk-btn is-ink" data-add="open">Add side task</button></div></div></main></div>';
  var $=function(q){return el.querySelector(q)},vp=$('.sk-view'),world=$('.sk-world');
  function render(){
@@ -743,6 +744,7 @@ function mount(el,project,opt){
  el.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||moved)return;
   if(b.dataset.chats){opt.chats.go();return}
+  if(b.dataset.share){opt.chats.share();return}
   if(b.closest('.sk-add')&&!b.dataset.add)return;
   var back=null,show=null,look=false,t;
   if(!b.dataset.z)adding=false;

@@ -344,6 +344,10 @@
    context:files.map(function(f){f.used=f.used.map(top).filter(function(x,i,a){return a.indexOf(x)===i});return f}),
    tasks:tasks.map(function(x){return make(x.id,x.w,x.g,x.needs)})};
  }
+ /* the chicks of the sample, for any project: they do more than software here, so they describe their work in general words.
+    Designer and Builder sound like software. In any other project they are called Artist and Maker */
+ var JOB={planner:'plans the work',designer:'shapes the look',builder:'makes things',checker:'finds mistakes',scout:'talks to people'},NAME={designer:'Artist',builder:'Maker'};
+ function people(chats,agents){var p=project(chats,[]);p.agents=agents.map(function(a){return{id:a.id,name:!p.software&&NAME[a.id]||a.name,job:JOB[a.id]||a.job}});return p}
  function make(id,t,g,needs){
   var s=t.status,o={id:id,stop:t.stage,by:t.by,title:t.title,say:t.NOTE||t.DETAILS||'Your AI wrote no note for this task.',state:s,needs:needs,chat:t.chat,live:t.live,thread:'chat:'+t.chat},more=[];
   if(t.DETAILS)more.push(t.DETAILS);
@@ -384,5 +388,38 @@
   var cut=MESSAGE.lastIndexOf('Now write the map');
   return MESSAGE.slice(0,cut)+add+MESSAGE.slice(cut);
  }
- root.NextlingsReader={setup:setup,APP:APP,short:function(v){return plain(v,40)},read:read,chat:chat,letter:letter,project:project,message:message,STATUS:STATUS,STAGES:STAGES,MAX:MAX};
+ /* ---- sharing a map. SHARE is the page that makes the link. publish.sh puts another address here in a test version. Empty: no button shows ---- */
+ var SHARE='https://nextlings.amplify.app/share.html';
+ /* what may leave this computer: written again from what the map shows, so nothing else can come along.
+    Left out: quotes from the chat, links to results, the goal, and what the AI was not sure of */
+ var SHOW=['NOTE','DETAILS','QUESTION','OPTIONS','WHY','SUGGESTION','BECAUSE','CAREFUL','PROBLEM','TRIED','WAY OUT'];
+ function outline(c){
+  var r=read(c.text),own={},l=['NEXTLINGS MAP 2'],put=function(k,v){if(v)l.push(k+': '+v)};
+  r.tasks.forEach(function(t,i){own[t.n]=c.ids[i].slice(1)});
+  put('PROJECT',plain(r.PROJECT,40));put('NESTS',r.nests.join(' | '));put('CHAT',plain(r.CHAT,40));
+  r.given.forEach(function(g){put('GIVEN',[g.name,g.kind,g.say,g.used.map(function(n){return own[n]}).filter(Boolean).join(', ')].map(function(x){return String(x).replace(/\|/g,'/')}).join(' | '))});
+  r.tasks.forEach(function(t,i){
+   l.push('');put('TASK '+c.ids[i].slice(1),t.title);put('CHAT',plain(t.CHAT,40));put('STAGE',r.nests[t.stage]);put('STATUS',t.status);
+   put('KIND',Object.keys(WHO).filter(function(k){return WHO[k]===t.by})[0]);put('SAME AS',t.same.toUpperCase());
+   put('AFTER',t.after.map(function(a){return /^\d/.test(a)?own[a]:a.toUpperCase()}).filter(Boolean).join(', '));
+   SHOW.forEach(function(k){put(k,t[k])});
+   t.checked.forEach(function(v){put('CHECKED',v)});t.unchecked.forEach(function(v){put('NOT CHECKED',v)});
+  });
+  return l.concat('','END OF MAP').join('\n');
+ }
+ /* the map travels to the page that makes the link behind the # of its address. Browsers never send that part to a website */
+ function b64(u){for(var s='',i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ function zip(text){
+  var u=new TextEncoder().encode(text);
+  if(!root.CompressionStream)return Promise.resolve('0'+b64(u));
+  return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function(a){return '1'+b64(new Uint8Array(a))});
+ }
+ function unzip(s){
+  var u=Uint8Array.from(atob(s.slice(1).replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)});
+  if(s[0]==='0')return Promise.resolve(new TextDecoder().decode(u));
+  /* a small address can unfold into something huge: stop when it is more than any map */
+  var get=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),all=[],n=0;
+  return (function next(){return get.read().then(function(x){if(x.done)return new Blob(all).text();n+=x.value.length;if(n>5e5){get.cancel();throw new Error('too big')}all.push(x.value);return next()})})();
+ }
+ root.NextlingsReader={SHARE:SHARE,outline:outline,zip:zip,unzip:unzip,setup:setup,APP:APP,short:function(v){return plain(v,40)},read:read,chat:chat,letter:letter,project:project,people:people,message:message,STATUS:STATUS,STAGES:STAGES,MAX:MAX};
 })(typeof window==='undefined'?globalThis:window);

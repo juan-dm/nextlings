@@ -1,5 +1,7 @@
 {
-  "name": "amplify-ideas-test",
+  "name": "nextlings",
+  // the database for shared maps (see migrations/). Nobody needs an account, so signing in is off
+  "backend": { "auth": { "emailAndPassword": { "enabled": false } } },
   "env": {
     "production": {},
     "preview": {}

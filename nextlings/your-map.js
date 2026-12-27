@@ -1,11 +1,7 @@
 /* Your own map. On the website you copy a message, and can paste what your AI wrote.
    Inside a project folder (live.js) it follows the map file that your AI keeps up to date. Everything stays in this browser */
 (function(){
- /* the chicks do more than software here, so they describe their work in general words */
- var JOB={planner:'plans the work',designer:'shapes the look',builder:'makes things',checker:'finds mistakes',scout:'talks to people'},N=window.Nextlings,
- /* Designer and Builder sound like software. In any other project they are called Artist and Maker */
- NAME={designer:'Artist',builder:'Maker'},
- whole=function(){var p=R.project(chats,[]);p.agents=N.sample.agents.map(function(a){return{id:a.id,name:!p.software&&NAME[a.id]||a.name,job:JOB[a.id]||a.job}});return p},
+ var N=window.Nextlings,whole=function(){return R.people(chats,N.sample.agents)},
  R=window.NextlingsReader,KEY='nextlings:your-chats',MAP='your-map',page=document.getElementById('page'),chats=[],kept=true,
  /* set by live.js when this page runs inside a project folder. Each project then has its own place in this browser */
  L=window.NextlingsLive,BASE=L?L.base:location.href.replace(/[^\/]*$/,'').replace(/[?#].*$/,''),
@@ -65,8 +61,13 @@
   var c=live();
   return !c?'':state==='wait'?'I can’t reach the map file any more. This is the last map I saw. Open this page again to go on.':state==='bad'?'I can’t read the map file right now. This is the last good one.':'Follows by itself. Last change seen '+when(c.at)+'.';
  }
- /* the line above the map, and its button */
- function from(){
+ /* off to the page that makes a link. Nothing is saved there before you have seen it and said yes */
+ function share(){
+  R.zip(JSON.stringify({v:1,maps:chats.map(function(c){return{l:c.letter,f:c.folder?1:0,t:R.outline(c)}})})).then(function(z){location.href=(/^http/.test(BASE)?BASE+'share.html':R.SHARE)+'#m='+z});
+ }
+ /* the line above the map, and its buttons */
+ function from(){var f=line();if(R.SHARE)f.share=share;return f}
+ function line(){
   var p=R.project(chats,[]),c=live(),rest=p.chats.filter(function(x){return !x.live}),last=Math.max.apply(null,chats.map(function(c){return c.at})),cut=rest.filter(function(c){return !c.ended}).length,wrong='An AI wrote this, so it can be wrong.';
   if(c)return {text:liveText()+' '+(kept?'':'This window can’t save your answers. Your web browser can. ')+(rest.length?'Also from '+count(rest.length,'chat')+' you pasted. ':'')+wrong,label:'Add another chat',go:function(){go('chats')}};
   return {text:'From '+count(chats.length,'chat')+', last read '+when(last)+'. '+(cut?'The end of '+(cut===1?'one answer':cut+' answers')+' is missing. ':'')+wrong,go:function(){go('chats')}};
@@ -104,8 +105,8 @@
    :'<h1>Map your own project</h1><p class="intro">'+(byFolder?'Set it up once. After that your AI keeps the map up to date while it works. It can be an app, but also a trip, a book or an event.':'Your AI sums up its chat, which can take a minute or two. Paste it here to see your map and what comes next.')+'</p>')+
   (L||again?'':'<div class="ways" role="group" aria-label="How to make the map"><button type="button" data-do="way" data-way="folder" aria-pressed="'+byFolder+'">My AI works in a folder</button><button type="button" data-do="way" data-way="paste" aria-pressed="'+!byFolder+'">I only have a chat</button></div>')+
   '<div class="two"><section class="card"><header><i aria-hidden="true">1</i><h2>Copy this and send it to your AI</h2></header><p>'+(byFolder?'Paste it once, in a chat that works in your project folder.':mine?'Paste it in your chat “'+esc(mine.name)+'”. It includes the names of the tasks on your map.':chats.length?'Paste it in another chat about this project. It includes the names of the tasks on your map, so nothing shows up twice.':'Paste it in the chat where you work on your project.')+'</p><div class="box" id="msg" tabindex="0" role="region" aria-label="The message to copy">'+esc(text)+'</div><footer><button type="button" class="go big" data-do="copy">Copy the message</button><small role="status" id="copied">'+(byFolder?'Your AI saves these rules in your folder, so you never paste them again.':'It is long, so your map gets more detail. Scroll to read it.')+'</small></footer></section>'+
-  (byFolder?'<section class="card"><header><i aria-hidden="true">2</i><h2>Open your map</h2></header><p>Your AI opens it when it is ready, or tells you where it is.</p><ul class="say"><li>Keep that page open, or bookmark it. The map moves on by itself when your AI finishes, finds or asks something.</li><li>Every chat that works in that folder shares this map.</li><li>The map is a file in your own folder. We never see it.</li></ul></section></div>':'<section class="card"><header><i aria-hidden="true">2</i><h2><label for="answer">Paste your AI’s answer here</label></h2></header><p>The whole answer is fine.'+(chats.length?'':' You can add more chats later.')+'</p><textarea class="box" id="answer" spellcheck="false" autocomplete="off" placeholder="Paste the answer here"></textarea><div class="oops" id="oops" role="status"></div><footer><button type="button" class="go big" data-do="read" disabled>'+(mine?'Update my map':chats.length?'Add to my map':'Show my map')+'</button></footer></section></div>')+
-  '<p class="promise">Free, no account. '+(byFolder||L?'Your map stays on this computer':'What you paste stays in this browser')+' and is never sent to us.</p>'+(chats.length&&!L?'<div class="end" id="end"><button type="button" class="plainlink" data-do="delete">Delete my map</button></div>':'')+'</main>';
+  (byFolder?'<section class="card"><header><i aria-hidden="true">2</i><h2>Open your map</h2></header><p>Your AI opens it when it is ready, or tells you where it is.</p><ul class="say"><li>Keep that page open, or bookmark it. The map moves on by itself when your AI finishes, finds or asks something.</li><li>Every chat that works in that folder shares this map.</li><li>The map is a file in your own folder. We never see it'+(R.SHARE?', unless you share it':'')+'.</li></ul></section></div>':'<section class="card"><header><i aria-hidden="true">2</i><h2><label for="answer">Paste your AI’s answer here</label></h2></header><p>The whole answer is fine.'+(chats.length?'':' You can add more chats later.')+'</p><textarea class="box" id="answer" spellcheck="false" autocomplete="off" placeholder="Paste the answer here"></textarea><div class="oops" id="oops" role="status"></div><footer><button type="button" class="go big" data-do="read" disabled>'+(mine?'Update my map':chats.length?'Add to my map':'Show my map')+'</button></footer></section></div>')+
+  '<p class="promise">Free, no account. '+(byFolder||L?'Your map stays on this computer':'What you paste stays in this browser')+' and is never sent to us'+(R.SHARE?', unless you press “Share this map” and say yes twice':'')+'.</p>'+(chats.length&&!L?'<div class="end" id="end"><button type="button" class="plainlink" data-do="delete">Delete my map</button></div>':'')+'</main>';
   N.GlyphGround($('.ground'));
   if(lost){$('[data-do=copy]').disabled=true;$('#copied').textContent='This works in your browser.'}
   if(full&&!byFolder)oops('Your map is full','It holds '+R.MAX.chats+' chats. Remove one that is finished, or update one.');

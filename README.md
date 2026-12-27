@@ -13,9 +13,9 @@ There is nothing to install and no build step: it is plain HTML, CSS and JavaScr
 ## What works today
 
 - The sample project: the map, "Next", answering questions, proof of finished work, and saving in your browser.
-- Map your own project: you send your AI one message, and it keeps a map in your project folder that the page follows. You can also paste an answer from a chat.
+- Map your own project: you send your AI one message, and it keeps a map in your project folder that the page follows. You can also paste an answer from a chat. The steps on the map fit the project, so it also works for a trip, a book or an event.
 - The sample project, Swimspot, is made up, and no AI is connected.
-- The Mac app, which is meant to fill in the map from your AI chats, is not built yet.
+- On your own map, you still paste your answers in the chat yourself. The Mac app, which is meant to bring them there, is not built yet.
 
 ## Where things are
 

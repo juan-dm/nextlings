@@ -1,6 +1,6 @@
 /* The front page. Colours, letters and lines come from design-system/tokens.css */
 html{scroll-behavior:smooth;background:var(--ink)}
-body.sk{margin:0;font-size:18px;line-height:27px;overflow-x:clip}
+body.sk{isolation:isolate;margin:0;font-size:18px;line-height:27px;overflow-x:clip}
 .wrap{width:min(1240px,100% - 2*clamp(20px,5vw,64px));margin-inline:auto}
 .sk .skip{position:absolute;left:12px;top:-60px;z-index:9;padding:10px 14px;background:var(--paper);color:var(--ink)}
 .sk .skip:focus{top:12px}
@@ -9,33 +9,44 @@ section>h2,.sk .map h2,.sk .points h2,.sk .brood h2,.sk .today h2{font-size:clam
 .brand{display:inline-flex;align-items:center;gap:var(--space-2);font:400 34px/34px var(--font-display)}
 .brand .sk-logo{display:block;width:48px;height:38px}
 
-.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px max(clamp(20px,5vw,64px),(100% - 1240px)/2);border-bottom:var(--line) solid var(--paper);background:var(--ink)}
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px max(clamp(20px,5vw,64px),(100% - 1240px)/2);border-bottom:var(--line) solid var(--paper)}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font:700 15px/18px var(--font-body);color:var(--ink);background:var(--paper);border:var(--line-thin) solid var(--ink);border-radius:var(--radius-sm);box-shadow:3px 3px 0 var(--smoke);text-decoration:none}
 .go.big{min-height:58px;padding:0 26px;font-size:19px;border-radius:var(--radius-md);box-shadow:5px 5px 0 var(--smoke)}
+.go.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.gos{display:flex;flex-wrap:wrap;gap:16px 18px}
 .go:hover,.live:hover .go{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--smoke)}
 .go:active{transform:translate(3px,3px);box-shadow:none}
 
 /* the pile of chats, and Chief who sorts it */
 .hero{position:relative}
-.ground{position:absolute;inset:0}
+.stick{position:relative}
+.ground{position:absolute;inset:0;z-index:-1;overflow:hidden}
+/* with a mouse, the symbols below the white line stay hidden until the pointer passes (.peek) */
+@media(hover:hover){.ground.touch{display:none}}
+.peek{position:fixed;left:-140px;top:-140px;z-index:-1;width:280px;height:280px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s;-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent)}
+.peek.on{opacity:1}
+.peek div{position:absolute;left:0;top:0;width:840px;height:740px}
+.peek .sk-ground{--glyph:var(--smoke)}
 .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(36px,5vw,64px)}
 .sk .hero h1{font-size:clamp(68px,8.4vw,132px);line-height:.88}
 .pitch p{margin:26px 0 28px;max-width:33em;font-size:20px;line-height:29px}
 .pitch .small{margin:20px 0 0;font-size:16px;line-height:23px;color:var(--ash);text-wrap:balance}
-.demo{min-width:0}
-.chief{position:relative;z-index:8;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;box-sizing:border-box;min-height:176px;padding:14px 18px 14px 14px;background:var(--paper);color:var(--ink);border-radius:var(--radius-md);box-shadow:5px 6px 0 var(--smoke)}
+.run,.demo{min-width:0}.demo{position:relative}
+.chief{position:relative;z-index:8;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-sizing:border-box;min-height:140px;padding:14px 22px 14px 16px;background:var(--paper);color:var(--ink);border-radius:var(--radius-md);box-shadow:5px 6px 0 var(--smoke)}
 .sk .chief h2{font-size:31px;line-height:30px}
-.sk .chief p{margin-top:4px;font-size:16px;line-height:20px}
-.sk .chief .sk-btn{height:48px;padding:0 16px;font-size:16px;white-space:nowrap}
-.sk .chief :focus-visible{outline-color:var(--ink)}
-.sk .pile{position:relative;height:440px;margin-top:22px}
-.chat{position:absolute;left:0;top:0;width:350px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px 12px 12px;background:var(--ink);border:var(--line) solid var(--paper);border-radius:var(--radius-md);box-shadow:0 0 0 4px var(--ink);transform-origin:0 0;transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .35s,filter .35s,background-color .2s,color .2s}
+.sk .chief p{margin-top:4px;font-size:16px;line-height:20px;text-wrap:pretty}
+.sk .pile{position:relative;height:440px;margin:22px 0 0 48px}
+.chat{position:absolute;left:0;top:0;box-sizing:border-box;width:350px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px 12px 12px;background:var(--ink);border:var(--line) solid var(--paper);border-radius:var(--radius-md);box-shadow:0 0 0 4px var(--ink);transform-origin:0 0;transition:transform .45s cubic-bezier(.3,1.2,.5,1),height .3s,filter .35s,background-color .2s,color .2s}
 .chat b{font:400 25px/25px var(--font-display);margin-right:8px}
 .chat p{margin-top:3px!important;font-size:16px;line-height:20px}
 .chat .sk-tag{vertical-align:4px}
 .chat.now{background:var(--paper);color:var(--ink);box-shadow:0 0 0 4px var(--ink),7px 8px 0 4px var(--smoke)}
 .chat.now .sk-tag{background:var(--ink);color:var(--paper)}
-.chat.now,.chat.row{width:100%;box-sizing:border-box}
+.chat>div{min-width:0;max-height:100%;overflow:hidden}
+.pile.free .chat{transition:filter .35s,background-color .2s,color .2s}
+/* once in line, every chat hangs on the thread */
+.chat::before{content:"";position:absolute;left:-33px;top:50%;width:30px;margin-top:-1.5px;border-top:var(--line) solid var(--paper);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s}
+.chat.held::before{transform:none}
 /* the others wait in one tidy line each */
 .chat.row{align-items:center;padding:6px 14px 6px 10px;border-width:var(--line-thin)}
 .chat.row .sk-sticker{display:block;width:36px;height:36px}
@@ -44,7 +55,6 @@ section>h2,.sk .map h2,.sk .points h2,.sk .brood h2,.sk .today h2{font-size:clam
 .chat.row p{margin:0 0 0 6px!important;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat.later{filter:brightness(.8)}
 .chat.quiet{filter:brightness(.5)}
-.chat.gone{opacity:0;pointer-events:none}
 
 .story,.today{background:var(--paper);color:var(--ink)}
 .story-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(36px,7vw,110px);padding-block:clamp(56px,7vw,100px)}
@@ -85,7 +95,8 @@ section>h2,.sk .map h2,.sk .points h2,.sk .brood h2,.sk .today h2{font-size:clam
 .brood b{display:block;margin-top:10px;font:400 32px/32px var(--font-display)}
 .brood li span{font-size:16px;line-height:22px;color:var(--ash)}
 
-.today-in{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:clamp(28px,4vw,64px);padding-block:clamp(56px,7vw,96px)}
+.today-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,64px);padding-block:clamp(56px,7vw,96px)}
+.today h2{grid-column:1/-1}
 .sk .today h3{font:400 32px/32px var(--font-display)}
 .today p{margin:10px 0 24px;font-size:17px;line-height:25px}
 .today .go{background:var(--ink);color:var(--paper)}
@@ -94,7 +105,11 @@ section>h2,.sk .map h2,.sk .points h2,.sk .brood h2,.sk .today h2{font-size:clam
 .foot p{font-size:16px;color:var(--ash)}
 
 /* ---- What moves (motion.js). One egg travels down the page and hatches at the end. ---- */
-main{position:relative;isolation:isolate;background:var(--ink);overflow-x:clip}
+main{position:relative;isolation:isolate;overflow-x:clip}
+.moves .stick{display:flex;flex-direction:column}
+.moves .hero-in{flex:1}
+.string{position:absolute;left:0;top:0;z-index:0;overflow:visible;pointer-events:none}
+.string path{fill:none;stroke:var(--paper);stroke-width:3}
 .wrap,.pin{position:relative;z-index:2}
 .pin{margin-top:120px}
 .thread{position:absolute;left:0;top:0;z-index:1;pointer-events:none;mix-blend-mode:difference}
@@ -107,8 +122,7 @@ main{position:relative;isolation:isolate;background:var(--ink);overflow-x:clip}
 .tangle{display:block;width:100%;height:270px;overflow:visible}
 .tangle path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
-.moves .chat{transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .35s,filter .35s,background-color .2s,color .2s}
-.moves .pile.ready:not(.sorted) .chat{animation:drop .6s cubic-bezier(.3,1.35,.5,1) backwards;animation-delay:calc(.15s + var(--i)*.13s)}
+.moves .pile.ready .chat{animation:drop .6s cubic-bezier(.3,1.35,.5,1) backwards;animation-delay:calc(.15s + var(--i)*.13s)}
 @keyframes drop{from{opacity:0;translate:0 -130px;rotate:9deg}}
 .moves .pile .chat.call{animation:call .5s!important}
 @keyframes call{20%,60%{rotate:-1.6deg}40%,80%{rotate:1.6deg}}
@@ -159,10 +173,11 @@ main{position:relative;isolation:isolate;background:var(--ink);overflow-x:clip}
 
 @media(max-width:1080px){
  .hero-in,.story-in{grid-template-columns:minmax(0,1fr)}
+ .sk .pile{margin:22px 44px 0 0}
+ .chat::before{left:auto;right:-33px;transform-origin:100% 50%}
  .demo{width:min(600px,100%)}
  .talk{grid-template-columns:minmax(0,1fr)}
  .talk .points{order:-1}
- .today-in{grid-template-columns:1fr 1fr}.today h2{grid-column:1/3}
  .story blockquote::before{position:static}
  .pin{margin-top:100px}
 }
@@ -170,21 +185,29 @@ main{position:relative;isolation:isolate;background:var(--ink);overflow-x:clip}
  .top .go{min-height:44px;padding:0 13px}
  .brand{font-size:29px}.brand .sk-logo{width:42px;height:33px}
  .sk .hero h1{font-size:clamp(58px,20vw,84px)}
- .chief{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;min-height:240px;align-content:space-between;padding:12px 14px 14px 12px}
+ .chief{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;min-height:172px;padding:12px 14px 12px 12px}
  .chief .sk-sticker{width:56px;height:56px}
  .sk .chief h2{font-size:27px;line-height:26px}
- .sk .chief .sk-btn{grid-column:1/3}
- .sk .pile{height:430px}
+ .sk .pile{height:410px;margin:16px 8px 0 0}
+ .chat::before{right:-17px;width:14px}
+ .chat.row{padding-block:2px}
  .chat.row p{display:none}
  .chat{width:min(300px,84vw)}
  .points dl{grid-template-columns:1fr;gap:22px}
  .say .sk-bubble{width:100%;box-sizing:border-box}
  .sk .brood ul{grid-template-columns:repeat(2,1fr);gap:28px 20px}
  .brood .sk-sticker{width:104px}
- .today-in{grid-template-columns:1fr}.today h2{grid-column:1}
+ .today-in{grid-template-columns:minmax(0,1fr)}
  .go.big{width:100%}.live{border-bottom:0}.live .go{position:static;translate:none;display:flex;margin:22px 20px 0;width:auto}#map{border-bottom:var(--line) solid var(--paper)}
  #map{height:470px}
  .egg svg{left:-12px;top:-14px;width:24px;height:28px}
  .tangle{height:230px}
 }
+/* low windows: the whole first screen has to fit while it stands still */
+@media(min-width:1081px){.sk .hero h1{font-size:clamp(68px,min(8.4vw,14vh),132px)}.hero-in{padding-block:clamp(20px,min(5vw,5vh),64px)}}
+@media(max-width:620px) and (max-height:640px){
+ .chief{min-height:132px;padding-block:8px}.chief .sk-sticker{width:44px;height:44px}.sk .chief h2{font-size:24px;line-height:23px}
+ .sk .chief p,.chat.now p{font-size:14px;line-height:17px}.sk .pile{height:380px;margin-top:12px}
+}
+@media(max-width:360px){.top{padding-inline:14px}.top .go{padding:0 9px;font-size:14px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chat{transition:none}.brand:hover .sk-logo,.egg .wob{animation:none}}

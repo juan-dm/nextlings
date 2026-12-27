@@ -1,5 +1,5 @@
-/* What moves on the front page. One egg leaves the title, rolls along the thread, passes behind the map while it grows,
-   and hatches at the end. Everything follows the scroll, so it also runs backwards. Without this file, or when someone
+/* What moves on the front page. One egg leaves the title, rolls to Chief and down the line of chats to whatever comes next,
+   follows the thread, passes behind the map while it grows, and hatches at the end. Everything follows the scroll, so it also runs backwards. Without this file, or when someone
    asks their computer for less motion, the page simply stands still with everything visible. */
 (function(){
  var N=window.Nextlings,$=function(q){return document.querySelector(q)},all=function(q,e){return Array.prototype.slice.call((e||document).querySelectorAll(q))};
@@ -7,6 +7,8 @@
  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))},part=function(v,a,b){return clamp((v-a)/(b-a),0,1)},soft=function(p){return p*p*(3-2*p)};
  var egg=function(cls,d,extra){return '<svg class="'+cls+'" viewBox="-20 -23 40 46"><g stroke-linejoin="round" stroke-linecap="round">'+(d||'<path d="'+E.egg+'" fill="#fff" stroke="#fff" stroke-width="8"/><path d="'+E.egg+'" fill="#fff" stroke="#000" stroke-width="3"/>')+(extra||'')+'</g></svg>'};
  $('#egg').innerHTML=egg('wob');
+ var stick=$('#stick'),hero=$('#hero'),run=$('#run'),demo=$('#demo'),pile=$('#pile'),string=document.createElementNS('http://www.w3.org/2000/svg','svg'),egg0=document.createElement('div');
+ string.setAttribute('class','string');string.setAttribute('aria-hidden','true');string.innerHTML='<path/>';egg0.className='egg';egg0.setAttribute('aria-hidden','true');egg0.innerHTML=egg('wob');
  if(!calm)document.documentElement.classList.add('moves');
 
  /* ---- the tangle: five other threads. `mess` 0 is sorted, 1 is a knot ---- */
@@ -28,33 +30,62 @@
  }
 
  /* ---- the way the egg goes: measured from the page, so it fits every screen ---- */
- var way=[],len=0,line=$('#thread path'),slot,pin=$('#pin'),live=$('.live'),travel=0,growAt=[0,1];
+ var way=[],len=0,segs=[],lines=all('#thread path'),slot,hold=0,pinS=0,pin=$('#pin'),live=$('.live'),travel=0,growAt=[0,1];
  function measure(){
   var W=main.clientWidth,vh=innerHeight,top=main.getBoundingClientRect().top,Y=function(e){var r=e.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top-top,b:r.bottom-top,w:r.width,h:r.height}};
   var text=function(e){var g=document.createRange();g.selectNodeContents(e);var r=g.getClientRects(),z=r[r.length-1],max=0;for(var i=0;i<r.length;i++)max=Math.max(max,r[i].right);return{end:z.right,mid:(z.top+z.bottom)/2-top,r:max}};
-  var small=W<=620,edge=W-(small?10:clamp(W*.05,20,64)/2),stack=W<=1080;
+  var small=W<=620,edge=W-(small?10:clamp(W*.05,20,64)/2),stack=W<=1080,stage=stack?demo:stick;
+  /* the first screen stands still while the chats get in line. On narrow screens only Chief and the chats do */
+  if(string.parentNode!==stage){stage.insertBefore(string,stage.firstChild);stage.insertBefore(egg0,string.nextSibling)}
+  pile.fresh();
+  if(!calm){
+   hold=Math.round(vh*1.5);run.style.height=hero.style.height='';stick.style.minHeight=stack?'':vh+'px';
+   var free=vh-stage.offsetHeight;
+   stick.style.position=stack?'':'sticky';demo.style.position=stack?'sticky':'';
+   stick.style.top=stack?'':Math.min(0,free)+'px';demo.style.top=stack?Math.round(free>0?Math.min(free/2,70):free)+'px':'';
+   hero.style.height=stack?'':stick.offsetHeight+hold+'px';run.style.height=stack?demo.offsetHeight+hold+'px':'';
+  }
   if(!calm){travel=Math.round(vh*.95);live.style.position='sticky';live.style.top=Math.round((vh-live.offsetHeight)/2)+'px';pin.style.height=live.offsetHeight+travel+'px'}
-  var h1=text($('.hero h1')),p=Y($('.pitch p')),demo=Y($('.demo')),hero=Y($('.hero')),tg=Y($('#tangle')),ol=Y($('.order ol')),story=Y($('.story')),lead=Y($('.lead')),pn=Y(pin),say=Y($('.say')),pts=Y($('.points')),bh=text($('.brood h2')),br=Y($('.brood')),ul=Y($('#brood'));
+  var tg=Y($('#tangle')),ol=Y($('.order ol')),story=Y($('.story')),lead=Y($('.lead')),pn=Y(pin),say=Y($('.say')),pts=Y($('.points')),bh=text($('.brood h2')),br=Y($('.brood')),ul=Y($('#brood'));
   slot=Y($('#brood li i'));
-  var gut=stack?edge:(Y($('.pitch')).r+demo.l)/2,rail=tg.l+RAIL,g2=stack?edge:(say.r+pts.l)/2+4,g3=stack?edge:Math.max(g2,bh.r+48);
-  var P=[[Math.min(h1.end+(small?34:52),edge),h1.mid],[gut,p.t-(small?6:0)],[gut,hero.b-10]];
-  if(stack)P.push([edge,tg.t-30],[rail,tg.t+20]);else P.push([rail,tg.t+10]);
+  var rail=tg.l+RAIL,g2=stack?edge:(say.r+pts.l)/2+4,g3=stack?edge:Math.max(g2,bh.r+48);
+  /* first the way through the first screen, measured from the part that stands still */
+  var h1=text($('.hero h1')),dm=Y(demo),st=Y(stage),ch=Y($('.chief')),pl=Y(pile),head0=top+scrollY,x0=Math.min(h1.end+(small?34:52),edge),hold0=Y(stack?run:hero);
+  var down=stack?(small?edge:dm.r-16):dm.l+18,Ln=function(d){probe.setAttribute('d',d);return probe.getTotalLength()},probe=document.createElementNS('http://www.w3.org/2000/svg','path');
+  var cy=ch.t-st.t+ch.h/2,cb=ch.b-st.t-6,y0=h1.mid-st.t,gut=(Y($('.pitch')).r+dm.l)/2,dA,lA,dB,lTop,d0='',l0=0;
+  if(stack){
+   var lead0=[[x0,h1.mid],[down,Y($('.pitch p')).t-(small?6:0)],[down,hold0.t+4]];
+   d0='M'+lead0[0]+'C'+[x0,h1.mid+30,down,lead0[1][1]-30,down,lead0[1][1]]+'L'+lead0[2];l0=Ln(d0);
+   dA='M'+[down-dm.l,0]+'L'+[down-dm.l,cb];
+  }else{x0=Math.min(x0,gut);dA='M'+[x0,y0]+'C'+[gut,y0,gut,cy,ch.l+30,cy]+'C'+[ch.l+60,cy,down,cy+10,down,cb]}
+  lTop=Ln(dA);dB=dA+'L'+[stack?down-dm.l:down,st.h];lA=Ln(dB);
+  pinS=stack?Math.max(0,hold0.t+head0-(parseFloat(demo.style.top)||0)):Math.max(0,st.h-vh);
+  segs=[{d:d0,at:0,len:l0,path:lines[0],egg:$('#egg')},{d:dB,at:l0,len:lA,path:string.firstChild,egg:egg0}];
+  string.setAttribute('width',stage.offsetWidth);string.setAttribute('height',st.h);
+  way=[{l:0,s:0}];if(stack)way.push({l:l0*.6,s:pinS*.6});
+  var stop=function(pp,l){way.push({l:l0+l,s:pinS+hold*pp})},n=pile.steps,off=pl.t-st.t-cb;
+  stop(0,stack?0:0);stop(IN,lTop);
+  for(var j=0;j<=n;j++){var m=pile.line(j)[j],yy=lTop+off+m[0]+m[1]/2,t0=IN+.04+STEP*j/n;if(j<n){stop(t0+.02,yy);stop(t0+STEP/n-.035,yy)}else{m=pile.line(n)[5];stop(.93,lTop+off+m[0]+m[1]/2)}}
+  stop(1,lA);len=l0+lA;
+  var P=[[down,hold0.b]];
+  if(stack){if(!small)P.push([edge,story.t+40]);P.push([edge,tg.t-30],[rail,tg.t+20])}else P.push([rail,tg.t+10]);
   P.push([rail,ol.b-8]);
   if(stack)P.push([edge,story.b+10],[edge,lead.b+14]);else P.push([rail,lead.b+6]);
   P.push([stack?40:Math.max(46,W*.05),pn.t+2],[g2,pn.b-20],[g2,(stack?br.t:pts.b)-10],[g3,bh.mid-20],[g3,ul.t-70],[slot.l+slot.w/2,slot.b-54]);
-  var d='M'+P[0],probe=document.createElementNS('http://www.w3.org/2000/svg','path');way=[{l:0,s:0,y:P[0][1]}];len=0;
+  var d='M'+P[0],l2=len;
   var max=document.documentElement.scrollHeight-vh,headH=top+scrollY;
   for(var i=1;i<P.length;i++){
    var a=P[i-1],b=P[i],dx=Math.abs(b[0]-a[0]),k=Math.max((b[1]-a[1])*.5,Math.min(70,dx*.22)),seg='C'+[a[0],a[1]+k,b[0],b[1]-k,b[0],b[1]].map(function(n){return n.toFixed(1)});
-   probe.setAttribute('d','M'+a+seg);var L=probe.getTotalLength();len+=L;d+=seg;
-   way.push({l:len,s:Math.min(max-(P.length-i)*4,Math.max(b[1]+headH-vh*(i===P.length-1?.62:.5),way[i-1].s+dx*(i===P.length-1?.18:.35))),y:b[1]});
+   probe.setAttribute('d','M'+a+seg);var L=probe.getTotalLength();len+=L;d+=seg;var prev=way[way.length-1].s;
+   way.push({l:len,s:Math.min(max-(P.length-i)*4,Math.max(b[1]+headH-vh*(i===P.length-1?.62:.5),prev+dx*(i===P.length-1?.18:.35)))});
   }
   for(i=way.length-2;i>0;i--)way[i].s=Math.min(way[i].s,way[i+1].s);
-  $('#thread').setAttribute('width',W);$('#thread').setAttribute('height',main.offsetHeight);line.setAttribute('d',d);
+  segs.push({d:d,at:l2,len:len-l2,path:lines[1],egg:$('#egg')});segs.forEach(function(g){g.path.setAttribute('d',g.d)});
+  $('#thread').setAttribute('width',W);$('#thread').setAttribute('height',main.offsetHeight);
   growAt=[pn.t+headH-vh*.62,pn.t+headH-(vh-live.offsetHeight)/2+travel*.86];
   tangleAt=[tg.t+headH-vh*.8,tg.t+tg.h*.8+headH-vh*.5];
  }
- var tangleAt=[0,1];
+ var tangleAt=[0,1],IN=.34,STEP=.52;/* how much of the first stop is spent getting in line, and on the chats */
  function along(s){for(var i=1;i<way.length;i++)if(s<way[i].s){var a=way[i-1],b=way[i];return a.l+(b.l-a.l)*(s-a.s)/Math.max(1,b.s-a.s)}return len}
 
  /* ---- the map grows from the roots, and on small screens the view walks along ---- */
@@ -84,28 +115,29 @@
  /* ---- one frame ---- */
  var now=scrollY,ticking=false,rules=all('.order li');
  function draw(s){
-  var l=along(s),q=line.getPointAtLength(l),big=way.length>1?soft(part(l,way[way.length-2].l,len)):0,w=innerWidth<=620?24:44;
-  line.style.strokeDasharray=len+' '+len;line.style.strokeDashoffset=(len-l).toFixed(1);
-  $('#egg').style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px) rotate('+(l*.7*(1-big)+Math.round(len*.7/360)*360*big).toFixed(1)+'deg) scale('+(1+big*(84/w-1)).toFixed(3)+')';
+  var l=along(s),g=l<segs[1].at?segs[0]:l<segs[2].at?segs[1]:segs[2],q=g.path.getPointAtLength(l-g.at),big=way.length>1?soft(part(l,way[way.length-2].l,len)):0,w=innerWidth<=620?24:44;
+  segs.forEach(function(e){e.path.style.strokeDasharray=e.len+' '+(e.len+9);e.path.style.strokeDashoffset=(e.len-clamp(l-e.at,0,e.len)).toFixed(1);e.path.style.visibility=l>e.at?'':'hidden'});
+  egg0.style.visibility=g.egg===egg0?'':'hidden';$('#egg').style.visibility=g.egg===egg0||hatched?'hidden':'';
+  var pp=hold?part(s,pinS,pinS+hold):0,n=pile.steps;pile.show(part(pp,0,IN),pp<IN+.04?-1:Math.min(n,Math.floor((pp-IN-.04)/STEP*n+1e-6)));
+  g.egg.style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px) rotate('+(l*.7*(1-big)+Math.round(len*.7/360)*360*big).toFixed(1)+'deg) scale('+(1+big*(84/w-1)).toFixed(3)+')';
   tangle(1-soft(part(s,tangleAt[0],tangleAt[1])));
-  var top=main.getBoundingClientRect().top;rules.forEach(function(e){e.classList.toggle('on',q.y+top>e.getBoundingClientRect().top+10)});
+  var top=main.getBoundingClientRect().top;rules.forEach(function(e){e.classList.toggle('on',g===segs[2]&&q.y+top>e.getBoundingClientRect().top+10)});
   grow(part(s,growAt[0],growAt[1]));
   if(!hatched&&l>=len-1)hatch();
  }
  function tick(){var d=scrollY-now;now=Math.abs(d)<.5||Math.abs(d)>innerHeight*2?scrollY:now+d*.2;draw(now);if(now!==scrollY)requestAnimationFrame(tick);else ticking=false}
  function wake(){if(!ticking){ticking=true;requestAnimationFrame(tick)}}
- function start(){measure();if(calm){tangle(0);var a=line.getPointAtLength(0);$('#egg').style.transform='translate('+a.x+'px,'+a.y+'px)'}else draw(now)}
+ function start(){measure();if(calm){tangle(0);var f=segs[0].len?segs[0]:segs[1],a=f.path.getPointAtLength(0);f.egg.style.transform='translate('+a.x+'px,'+a.y+'px)';(f.egg===egg0?$('#egg'):egg0).style.visibility='hidden';f.egg.style.visibility='';pile.show(1,0)}else draw(now)}
  start();document.fonts&&document.fonts.ready.then(start);window.addEventListener('load',start);window.addEventListener('resize',function(){requestAnimationFrame(start)});
  if(calm)return;
  window.addEventListener('scroll',wake,{passive:true});
 
  /* ---- once, when you get there ---- */
  function seen(e,much,f){var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){o.disconnect();f()}},{threshold:much});o.observe(e)}
- /* chats keep asking for you until you press the button, or six times */
- var pile=$('#pile'),calls=0,chats=all('.chat',pile);
+ /* the chats fall in, and keep asking for you until you scroll, or six times */
+ var calls=0,chats=all('.chat',pile);pile.classList.add('ready');setTimeout(function(){pile.classList.remove('ready')},1700);
  chats.forEach(function(e,i){e.style.setProperty('--i',[4,2,1,3,0,5][i])});
- var ring=setInterval(function(){if(pile.classList.contains('sorted')||calls>5)return clearInterval(ring);var e=chats[[0,3,1,2][calls++%4]];e.classList.add('call');setTimeout(function(){e.classList.remove('call')},520)},1900);
- $('#next').addEventListener('click',function(){pile.classList.add('sorted')});
+ var ring=setInterval(function(){if(calls>5)return clearInterval(ring);if(scrollY>pinS+8)return;var e=chats[[0,3,1,2][calls++%4]];e.classList.add('call');setTimeout(function(){e.classList.remove('call')},520)},1900);
  /* the question gets its answer, then comes back */
  var say=$('#say'),id2=say.dataset.task;
  if(id2){

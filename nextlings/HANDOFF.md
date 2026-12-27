@@ -13,10 +13,19 @@ A working front-end prototype. AI helpers (chicks) sit on the left, and the proj
 ## Where things are
 
 - `index.html`, `home.css`, `home.js`, `favicon.svg`: the front page of the website. It uses the real chicks, the real map and the real question bubble. The order in the pile of chats comes from `Nextlings.next()`, and nothing is saved there
-- `motion.js`: everything that moves on the front page. One egg follows the scroll from the title to the chicks. Remove this one file and the page stands still, with everything visible. The same happens for people who ask their computer for less motion
+- `motion.js`: everything that moves on the front page. The first screen stands still while the scroll puts the six chats in order and walks down them (`pile.show(mix, at)` in `home.js` draws each moment; nothing needs a click). On screens up to 1080 wide only Chief and the chats stand still. One egg follows the scroll from the title to the chicks. Remove this one file and the page stands still, with everything visible. The same happens for people who ask their computer for less motion
+- The background symbols (`GlyphGround`) are always visible in the front page's top bar. Below it they show only around the mouse pointer (`#peek`, in `home.js`). On touch screens the first screen shows them all the time
+- `your-map.html`, `your-map.css`, `your-map.js`: map your own project, in two ways. Everything stays in this browser, and the page is not allowed to connect to anything
+  - **Follow a folder.** You send your AI one message (`setup` in `reader.js`). In the project folder it saves the rules (`.nextlings/rules.md`), the map (`.nextlings/map.js`) and a tiny page (`.nextlings/map.html`), and it adds one line to its own instruction file, so every chat in that folder keeps the same map true. You open that page and keep it open. It loads `live.js`, looks at the map every 1.5 seconds and shows what changed, without losing what is open or typed. Half a file never replaces a map that works
+    - Why a page in the folder: a website can only read a folder through a browser window that asks for it, only in some browsers, and never inside a hidden folder. That was built and dropped
+    - A page on the disk may not load files from another folder in Safari or in viewers such as T3's. So while this site is not online, the message tells the AI to copy the app files (`APP` in `reader.js`) to `.nextlings/app`. Once it is online, the page loads `live.js` from the site instead
+    - `map.js` holds the map as a comment inside a function. The page only reads the text of that function and never runs it
+    - Host this site with the header `Access-Control-Allow-Origin: *` on the fonts, because the page in the folder loads them from another place
+  - **Paste** (for chats without a folder). You copy a message (`MESSAGE`), and paste the answer. Several chats fit on one map, also next to a folder
+- `reader.js`: both messages, reading the map (`read`), and putting chats together (`project`). In the file, each task has its own `CHAT` line. The message for a next pasted chat lists the tasks on the map, so that AI can write `SAME AS: A2` for the same piece of work. When chats do not agree, the newest one counts, but it never hides something that needs the person (`pick`)
 - `sample.html`: the full screen, running on sample data (called `index.html` until 26 December 2026). `home` in its settings makes the logo a link back to the front page
 - `big-project.html` and `phone-view.html`: only for testing. A made-up project with 80 tasks, and the sample at phone size. Keep them beside `sample.html`: some viewers block files outside a page's own folder. Leave them off the website
-- `reference/`: screenshots of the default view, an open task and a selected chick (1 to 3, made before Needs you was added), and a chick asking a question (4 and 5, made before Stuck and the new logo), a stuck chick (6 and 7), what changed (8 and 9), proof (10 and 11), and answering a question: the choices, another way, explain, and before and now (12 to 15), and “Are you sure?”, the saved note and starting over (16 to 18), and “Next”, nothing to do, safe to close, and “Next” in a narrow window (19 to 22, where 22 shows the older phone layout), a big project (23 and 24), phones (25 to 27), and the roots, an open file, a big project after “Fit”, and Scout with the new hat (28 to 31). Pictures 1 to 27 and 29 still show the old name and Scout’s old eggshell. Pictures 1 to 27 were made before the roots, and 24 shows the older “Fit”. Pictures 1 to 18 were made before the “Next” card, so the map sits higher in them. The words in 4 to 10 are older
+- `reference/`: screenshots of the default view, an open task and a selected chick (1 to 3, made before Needs you was added), and a chick asking a question (4 and 5, made before Stuck and the new logo), a stuck chick (6 and 7), what changed (8 and 9), proof (10 and 11), and answering a question: the choices, another way, explain, and before and now (12 to 15), and “Are you sure?”, the saved note and starting over (16 to 18), and “Next”, nothing to do, safe to close, and “Next” in a narrow window (19 to 22, where 22 shows the older phone layout), a big project (23 and 24), phones (25 to 27), and the roots, an open file, a big project after “Fit”, and Scout with the new hat (28 to 31). Pictures 1 to 27 and 29 still show the old name and Scout’s old eggshell. Pictures 1 to 27 were made before the roots, and 24 shows the older “Fit”. All of them show the older comic look, from before the map was made quieter (26 December 2026). Pictures 1 to 18 were made before the “Next” card, so the map sits higher in them. The words in 4 to 10 are older
 - `design-system/tokens.json` and `tokens.css`: colours, type, spacing, corners, outlines
 - `design-system/components/bundle.js`: all drawings and behaviour, readable and unminified
 - `design-system/components/bundle.css`: all styling
@@ -29,8 +38,11 @@ Showing the one thing to do next and why, with a button that takes you there, wh
 
 ## What is not real yet
 
+- Your own map only reads. An answer you give on the map is not sent: you paste it in the chat.
+- The map file is only as true as the AI keeps it, and how often it changes during a long turn differs per AI.
+- The map is only as good as the AI's answer. The page checks the form of an answer, not whether it is true.
 - The project ("Swimspot"), its tasks and the chicks' comments are samples, in `SAMPLE` inside `bundle.js`.
-- No AI is connected. Saying yes or “Try again” only changes the sample, and trying again always works. Comments come from each task's `say` and `go` text.
+- No AI is connected. In the sample, saying yes or “Try again” only changes the sample, and trying again always works. Comments come from each task's `say` and `go` text.
 - “Ask more” shows a sample of a thread. In the real app it opens a T3 thread with the same text filled in. The explanations are written by hand, and the chick repeats your idea word for word.
 - “See result” and “Open thread” have nothing to open in the sample. The checks and messages are made up.
 - Saving works in one browser on one device. There are no accounts, so nothing follows you to another device, and clearing the browser's data clears it. On a first visit, the last look (“yesterday evening”) is part of the sample.
@@ -43,8 +55,9 @@ Showing the one thing to do next and why, with a button that takes you there, wh
 ## Rules to keep
 
 - Do not redraw the chicks, nests, branch, worms, footprints or background. Reuse the SVG code in `bundle.js`.
-- Black and white only. Use the tokens, not new colours.
-- Work out a task's status from `done`, `side`, `needs`, `ask` and `stuck`. Never store it by hand.
+- Black, white and grey only. Use the tokens, not new colours.
+- Keep the app quiet: plain font, thin lines, no shadows on cards, nothing behind the map. White cards are only for Stuck and Needs you. The comic look stays on the front page.
+- Work out a task's status from `done`, `side`, `needs`, `ask` and `stuck`. Never store it by hand. Only your own map adds `state`, which is what the chat itself says.
 - The map works out its own places in `layout()`. Do not place tasks by hand in the real app: leave `at` out. Test with `big-project.html`, a made-up big project.
 - Any name can be long or strange. Give every new place that shows one a limit, and keep the full text one click away.
 - Work out what comes next with `Nextlings.next(project)`. Never store or type in the order. Ten agreed situations test the order. They are kept in the private design notes, not in this repository.

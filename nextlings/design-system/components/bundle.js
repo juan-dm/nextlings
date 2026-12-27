@@ -117,7 +117,7 @@ function pack(p,fresh,drafts,now){
  var st=statuses(p),d={v:1,tasks:{},added:[],drafts:{},seen:{was:{}}},left=false;
  p.tasks.forEach(function(t){
   var o={};
-  if(t.done!==t.old||t.mine){o.done=!!t.done;o.mine=!!t.mine}
+  if(t.done!==t.old||t.mine){o.done=!!t.done;o.mine=!!t.mine;o.state=t.state}
   /* tied to the message it was about: if the chick reports something new, you have not seen that yet */
   if(t.done&&(t.viewed&&!t.old_v||t.checked||t.closed))o.look={say:t.say,viewed:!!t.viewed,checked:!!t.checked,closed:!!t.closed};
   if(t.ask&&t.ask.answer)o.ask={q:t.ask.q,answer:t.ask.answer,idea:t.ask.idea};
@@ -140,7 +140,8 @@ function unpack(p,d,now){
  });
  p.tasks.forEach(function(t){
   var o=own(d.tasks,t.id),k=own(o,'ask'),x=own(o,'stuck'),w=clean(own(d.drafts,t.id));
-  if(typeof own(o,'done')==='boolean'){t.done=o.done;t.mine=o.done&&o.mine===true}
+  /* your own tick counts until the chat itself says something new about the task */
+  if(typeof own(o,'done')==='boolean'&&own(o,'state')===t.state){t.done=o.done;t.mine=o.done&&o.mine===true}
   var v=own(o,'look');
   if(t.done&&own(v,'say')===t.say)['viewed','checked','closed'].forEach(function(f){if(own(v,f)===true)t[f]=true});
   if(t.ask&&own(k,'q')===t.ask.q){
@@ -166,6 +167,8 @@ var AGAIN='Try again',WORDS={stuck:'Stuck',needs:'Needs you',doing:'Working on i
 /* finished work with `check` holds up the next step until the person has looked at it */
 function unchecked(t){return !!(t.done&&t.check&&!t.checked&&!t.mine)}
 function fin(t){return !!t.done&&!unchecked(t)}
+/* a task from a real chat (your own map) that you have answered on the map */
+function replied(t){return !!t.chat&&!t.done&&(agreed(t)||!!(t.stuck&&t.stuck.answer))}
 function statuses(p){
  var by={},busy={},out={};
  /* work that has started is either going well or stuck. Both keep the chick busy */
@@ -176,6 +179,9 @@ function statuses(p){
   else if(t.side)out[t.id]=t.ask&&!t.ask.answer?'needs':'side';
   else if((t.needs||[]).some(function(n){return by[n]&&!fin(by[n])}))out[t.id]='future';
   else if(t.ask&&!t.ask.answer)out[t.id]='needs';
+  /* from a real chat: what the chat says counts. After your answer nothing moves until you have pasted it there */
+  else if(t.chat&&(replied(t)||t.state==='not started'))out[t.id]='todo';
+  else if(t.chat&&(t.state==='working'||t.state==='stuck'))start(t);
   else if(!busy[t.by]&&(!t.ask||agreed(t)))start(t);
   else out[t.id]='todo';
  });
@@ -238,16 +244,17 @@ function nextWhy(p,x){
  return 'It is finished, but you have not seen the result yet.';
 }
 function nextHTML(p,x){
- var a=x.after,c=x.close.length,link=function(id,txt){return '<button type="button" class="sk-quiet" data-next="'+esc(id)+'">'+esc(txt)+'</button>'},t,why;
+ var a=x.after,c=x.close.length,link=function(id,txt){return '<button type="button" class="sk-quiet" data-next="'+esc(id)+'">'+esc(txt)+'</button>'},t,why,mine=p.tasks.filter(replied),due=mine[0],paste=due&&!x.now;
  if(x.now){t=nextTitle(p,x.now)+': '+x.now.task.title;why=nextWhy(p,x.now)}
+ else if(paste){t='Paste your answer in your chat';why='It is about “'+clip(due.title)+'”'+(mine.length>1?', and '+(mine.length-1)+' more '+(mine.length===2?'answer is':'answers are')+' waiting too':'')+'. '+(due.live?'The map moves on by itself.':'Then update that chat here, so the map moves on.')}
  else{
   var w=p.tasks.filter(function(t){return statuses(p)[t.id]==='doing'}),all=p.tasks.every(function(t){return t.side||fin(t)});
   t='Nothing needs you right now';
-  why=w.length?who(p,w[0])+' is working on “'+clip(w[0].title)+'”'+(w.length>1?', and '+(w.length-1)+' more '+(w.length===2?'task is':'tasks are')+' in progress':'')+'. If something needs you, it shows up here.':all?'The whole plan is finished.':'No chick is working either. Open a task on the branch to see what it waits for.';
+  why=w.length?who(p,w[0])+' is working on “'+clip(w[0].title)+'”'+(w.length>1?', and '+(w.length-1)+' more '+(w.length===2?'task is':'tasks are')+' in progress':'')+'. If something needs you, it shows up here.':all?'The whole plan is finished.':p.chats?p.chats.some(function(c){return c.live})?'When your AI changes something, it shows up here by itself.':'When a chat has moved on, update it here to see what changed.':'No chick is working either. Open a task on the branch to see what it waits for.';
  }
- return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+esc(why)+'</p></div>'+
- (x.now?'<button type="button" class="sk-btn" data-next="'+esc(x.now.task.id)+'">Take me there</button>':'')+
- '<div class="sk-after">'+(x.now?'<span>'+(a?'After that: '+esc(nextTitle(p,a).replace(/^./,function(l){return l.toLowerCase()}))+(a.later?', which you put off':'')+'.'+(x.more?' Then '+x.more+' more.':''):'After that, nothing else needs you.')+'</span>':a?link(a.task.id,'For later: '+clip(a.task.title))+(x.more?'<span>and '+x.more+' more</span>':''):'')+
+ return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now||paste?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+((x.now?x.now.task:paste?due:{}).chat?'<b>In your chat “'+esc((x.now?x.now.task:due).chat)+'”:</b> ':'')+esc(why)+'</p></div>'+
+ (x.now||paste?'<button type="button" class="sk-btn" data-next="'+esc((x.now?x.now.task:due).id)+'">Take me there</button>':'')+
+ '<div class="sk-after">'+(x.now?'<span>'+(a?'After that: '+esc(nextTitle(p,a).replace(/^./,function(l){return l.toLowerCase()}))+(a.later?', which you put off':'')+'.'+(x.more?' Then '+x.more+' more.':''):due?'After that: paste your '+(mine.length>1?mine.length+' answers in your chats.':'answer about “'+esc(clip(due.title))+'” in your chat.'):'After that, nothing else needs you.')+'</span>':a?link(a.task.id,'For later: '+clip(a.task.title))+(x.more?'<span>and '+x.more+' more</span>':''):'')+
  (c?link('close',c+(c===1?' thread is':' threads are')+' safe to close'):'')+'</div>';
 }
 function filesHTML(p){
@@ -264,7 +271,7 @@ function fileHTML(p,f,hint){
 function closeHTML(p,list){
  return '<header>'+sticker('chief',72)+'<div><h2>Safe to close</h2><span class="sk-label">'+list.length+(list.length===1?' thread':' threads')+'</span></div></header><p>Finished, nothing asked, and you have seen the result. I never close a thread myself.</p>'+
  (p.sample?'<p class="sk-hint">These are sample threads. There is nothing real to close, so “I closed it” only takes them off this list.</p>':'')+'<ul class="sk-news sk-closing">'+
- list.map(function(t){return '<li><button type="button" data-news="'+esc(t.id)+'">'+sticker(t.by,40)+'<span><span class="t">'+esc(t.title)+'</span><span class="was">'+esc(who(p,t))+'</span></span></button><button type="button" class="sk-quiet" data-closed="'+esc(t.id)+'" aria-label="I closed it: '+esc(t.title)+'">I closed it</button></li>'}).join('')+
+ list.map(function(t){return '<li><button type="button" data-news="'+esc(t.id)+'">'+sticker(t.by,40)+'<span><span class="t">'+esc(t.chat||t.title)+'</span><span class="was">'+esc(t.chat?'All its tasks are done':who(p,t))+'</span></span></button><button type="button" class="sk-quiet" data-closed="'+esc(t.id)+'" aria-label="I closed it: '+esc(t.chat||t.title)+'">I closed it</button></li>'}).join('')+
  '</ul><footer><button type="button" class="sk-btn alt" data-act="close">Close this list</button></footer>';
 }
 /* starting over always answers, also when there was nothing to delete: a click that changes nothing looks broken */
@@ -282,6 +289,7 @@ function newsHTML(p,st,fresh){
  '</ul><footer><button type="button" class="sk-btn" data-act="seen">Mark all as seen</button><button type="button" class="sk-btn alt" data-act="close">Close</button></footer>';
 }
 function line(t,s){
+ if(replied(t))return 'I can go on once you have pasted your answer in the chat.';
  if(s==='stuck')return t.stuck.why;
  if(s==='doing'&&t.stuck)return t.stuck.answer==='fix'?t.stuck.then:'I am trying the same thing once more.';
  if(t.ask&&!t.done&&s!=='future'){
@@ -300,9 +308,11 @@ function comment(p,a,st){
  if(q)return line(q,st[q.id]);
  if(a.id==='chief'&&!d){
   var n=core.filter(fin).length,w=p.tasks.filter(function(t){return st[t.id]==='doing'}),y=p.tasks.filter(function(t){return st[t.id]==='needs'}).length,x=p.tasks.filter(function(t){return st[t.id]==='stuck'}).length;
-  return n===core.length?'Every egg has hatched. We launched.':n+' of '+core.length+' tasks have hatched. '+(w.length===1?'One is':w.length+' are')+' being worked on.'+(x?' '+(x===1?'One is':x+' are')+' stuck.':'')+(y?' '+(y===1?'One needs':y+' need')+' you.':'');
+  return n===core.length?'Every egg has hatched. We launched.':n+' of '+core.length+' tasks have hatched. '+(w.length===1?'One is':(w.length||'None')+' are')+' being worked on.'+(x?' '+(x===1?'One is':x+' are')+' stuck.':'')+(y?' '+(y===1?'One needs':y+' need')+' you.':'');
  }
  if(d)return line(d,'doing');
+ var r=find('todo');if(r&&r.chat)return replied(r)?line(r,'todo'):'Not started yet: “'+clip(r.title)+'”.';
+ if(!mine.length&&p.chats)return 'No tasks for me yet.';
  var f=find('future');
  if(f){var need=p.tasks.filter(function(t){return (f.needs||[]).indexOf(t.id)>-1&&!fin(t)})[0];return 'Waiting for “'+clip(need.title)+'”.';}
  var s=find('side');
@@ -323,12 +333,17 @@ function trust(p,t){
  return c+(c===1?' check':' checks')+' passed'+(n?', '+n+(n===1?' thing':' things')+' not checked':'')+'.';
 }
 /* the pages behind a question: your own idea, the chick repeating it, a simple explanation, and a thread for more */
-var ASKING={sure:'Are you sure?',other:'Another way',check:'Your idea',explain:'Explain',more:'Ask more',remove:'Are you sure?'};
+var ASKING={sure:'Are you sure?',other:'Another way',check:'Your idea',explain:'Explain',more:'Ask more',remove:'Are you sure?',send:'Your answer'};
 function toPage(page,txt,alt){return '<button type="button" class="sk-btn'+(alt?' alt':'')+'" data-page="'+page+'">'+txt+'</button>'}
 function questionText(p,t){
  var a=p.agents.filter(function(x){return x.id===t.by})[0],e=t.ask.explain;
  return 'Project: '+p.name+'\nTask: '+t.title+'\n'+a.name+' asks: '+t.ask.q+(e?'\n'+a.name+' recommends: '+e.pick:'')+
  '\n\nI do not understand this well enough to decide. Explain it in simple words, tell me what my options are, and say which one you would pick and why. Do not change anything yet.';
+}
+/* your own map: the answer to paste in the chat it belongs to. Nothing is sent from here */
+function replyText(t){
+ var x=t.stuck&&t.stuck.answer,a=x?(x==='fix'?t.stuck.fix:AGAIN):t.ask.answer==='own'?t.ask.idea:t.ask.yes;
+ return 'About “'+t.title+'”.\n'+(x?'You are stuck: '+t.stuck.why:'You asked: '+t.ask.q)+'\n\nMy answer: '+a+'\n\n'+(!x&&t.ask.sure?'Before you do anything that cannot be undone, tell me exactly what will happen.':'Please go on with this.');
 }
 function countText(n){return n+' of '+MAX+' characters'+(n>=MAX?'. That is the limit.':'')}
 function askHTML(p,t,page,hint,draft){
@@ -347,7 +362,7 @@ function askHTML(p,t,page,hint,draft){
   body='<dl class="sk-read" tabindex="-1">'+[['What it is',e.what],['Why it matters',e.why],['What I recommend',e.pick]].map(function(x){return x[1]?'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>':''}).join('')+'</dl>';
   foot=yes+toPage('other','Another way',1)+toPage('more','Ask more',1)+later+back;
  }else{
-  body='<p class="sk-read" tabindex="-1">'+(p.sample?'In the real app, this opens a thread in T3 with the details filled in. This is only a sample of it.':'Copy this question and paste it into the AI you use.')+'</p><div class="sk-thread">'+(p.sample?'<b>Sample, not a real thread</b>':'')+'<div class="sk-full" tabindex="0" role="region" aria-label="Your question">'+esc(questionText(p,t))+'</div></div><p class="sk-hint" role="status"></p>';
+  body='<p class="sk-read" tabindex="-1">'+(p.sample?'In the real app, this opens a thread in T3 with the details filled in. This is only a sample of it.':t.chat?'Copy this question and paste it in your chat “'+esc(t.chat)+'”.':'Copy this question and paste it into the AI you use.')+'</p><div class="sk-thread">'+(p.sample?'<b>Sample, not a real thread</b>':'')+'<div class="sk-full" tabindex="0" role="region" aria-label="Your question">'+esc(questionText(p,t))+'</div></div><p class="sk-hint" role="status"></p>';
   foot='<button type="button" class="sk-btn" data-copy="1">Copy question</button>'+back;
  }
  return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+ASKING[page]+'</span></div></header>'+body+'<footer>'+foot+'</footer>';
@@ -355,18 +370,19 @@ function askHTML(p,t,page,hint,draft){
 /* the two pages behind a bubble: the proof, and the chick's full message */
 function pageHTML(p,t,page,hint,draft){
  if(page==='remove')return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+ASKING[page]+'</span></div></header><p class="sk-read" tabindex="-1">This takes the task off the map. You cannot undo this.</p><footer><button type="button" class="sk-btn" data-act="remove">Yes, remove it</button>'+toPage('back','No, keep it',1)+'</footer>';
+ if(page==='send')return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+ASKING[page]+'</span></div></header><p class="sk-read" tabindex="-1">Paste this in your chat “'+esc(t.chat)+'”. I can’t send it for you.</p><div class="sk-thread is-reply"><div class="sk-full" tabindex="0" role="region" aria-label="Your answer">'+esc(replyText(t))+'</div></div><p class="sk-hint" role="status"></p><footer><button type="button" class="sk-btn" data-copy="1">Copy my answer</button>'+toPage('back','Back',1)+'</footer>';
  if(ASKING[page])return askHTML(p,t,page,hint,draft);
  var name=function(id){var a=p.agents.filter(function(x){return x.id===id})[0];return a?a.name:id},f=t.proof||{},li=function(ok,txt,by){return '<li><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">'+(ok?TICK:'<circle cx="14" cy="14" r="11" fill="none" stroke="#545454" stroke-width="3" stroke-dasharray="5 4"/>')+'</svg><span>'+esc(txt)+(by?'<span class="by">'+esc(by)+'</span>':'')+'</span></li>'};
- return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+(page==='proof'?'Proof':'Full message')+'</span></div></header>'+
+ return '<header>'+sticker(t.by,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+(page==='proof'?'Proof':t.chat?'More detail':'Full message')+'</span></div></header>'+
  (page==='proof'?'<h3 class="sk-label">Checked</h3><ul class="sk-checks">'+f.checks.map(function(c){return li(1,c.what,'by '+name(c.by)+(c.by===t.by?', who did the work':''))}).join('')+'</ul>'+
-  (f.not&&f.not.length?'<h3 class="sk-label">Not checked</h3><ul class="sk-checks">'+f.not.map(function(n){return li(0,n)}).join('')+'</ul>':''):'<div class="sk-full" tabindex="0" role="region" aria-label="Full message">'+esc(t.full)+'</div>')+
+  (f.not&&f.not.length?'<h3 class="sk-label">Not checked</h3><ul class="sk-checks">'+f.not.map(function(n){return li(0,n)}).join('')+'</ul>':''):'<div class="sk-full" tabindex="0" role="region" aria-label="'+(t.chat?'More detail':'Full message')+'">'+esc(t.full)+'</div>')+
  '<p class="sk-hint" role="status">'+(hint?esc(p.name)+' is made up, so there is nothing to open here. In a real project this opens in a new tab.':'')+'</p>'+
  '<footer>'+(page==='proof'?linkHTML(f.result,'See result'):'')+linkHTML(t.thread,'Open thread',page==='proof')+'<button type="button" class="sk-btn alt" data-page="back">Back</button></footer>';
 }
 function taskHTML(t,s,extra,fresh){
  var tick=s==='done'?'<svg class="sk-tick" viewBox="0 0 28 28" aria-hidden="true">'+TICK+'</svg>':s==='needs'||s==='stuck'?'<svg class="sk-ask" viewBox="0 0 44 46" aria-hidden="true"><path d="M22 3C33 3 41 10 41 20C41 30 33 37 22 37L11 44L13 35C7 32 3 27 3 20C3 10 11 3 22 3Z" fill="#000" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="'+(s==='stuck'?'M22 10V22':'M16 16C16 8 28 8 28 15C28 20 22 19 22 24')+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="30" r="2.6" fill="#fff"/></svg>':'';
  return '<button type="button" class="sk-task '+s+(t.side?' side':'')+long(t.title,22)+'" data-task="'+esc(t.id)+'" '+(extra||'')+'>'+sticker(t.by,44)+
- '<span class="txt"><span class="t">'+esc(t.title)+'</span><span class="s">'+(t.side&&s==='done'?'Side task, done':WORDS[s])+'</span></span>'+tick+(fresh?'<span class="sk-new">'+(fresh==='new'?'New':'Changed')+'</span>':'')+'</button>';
+ '<span class="txt"><span class="t">'+esc(t.title)+'</span><span class="s">'+(t.side&&s==='done'?'Side task, done':WORDS[s])+'</span></span>'+tick+(fresh?'<span class="sk-new" title="'+(fresh==='new'?'New':'Changed')+' since your last visit"><span class="sk-sr">'+(fresh==='new'?'New':'Changed')+'</span></span>':'')+'</button>';
 }
 function railHTML(p,sel,st,news){
  return p.agents.map(function(a){
@@ -382,10 +398,10 @@ function bubbleHTML(p,t,st,was,page,hint,draft){
  var names=function(l){return l.slice(0,5).map(function(x){return esc(clip(x.title))}).join(', ')+(l.length>5?' and '+(l.length-5)+' more':'')};
  var need=p.tasks.filter(function(x){return (t.needs||[]).indexOf(x.id)>-1&&!fin(x)});
  var opens=p.tasks.filter(function(x){return (x.needs||[]).indexOf(t.id)>-1});
- var s=st[t.id],chk=unchecked(t),sure=t.done&&!t.mine&&t.proof&&(t.proof.checks||[]).length,way=s==='doing'&&t.stuck?t.stuck.answer:'',ans=t.ask&&!t.done&&s!=='future'?t.ask.answer||'none':'',btn=function(act,txt,alt){return '<button type="button" class="sk-btn'+(alt?' alt':'')+'" data-act="'+act+'">'+esc(txt)+'</button>'};
+ var s=st[t.id],chk=unchecked(t),sure=t.done&&!t.mine&&t.proof&&(t.proof.checks||[]).length,way=(s==='doing'||replied(t))&&t.stuck?t.stuck.answer:'',ans=t.ask&&!t.done&&s!=='future'?t.ask.answer||'none':'',btn=function(act,txt,alt){return '<button type="button" class="sk-btn'+(alt?' alt':'')+'" data-act="'+act+'">'+esc(txt)+'</button>'};
  return '<header>'+sticker(a.id,72)+'<div><h2 class="'+long(t.title,40)+'">'+esc(t.title)+'</h2><span class="sk-label">'+esc(a.name)+', '+WORDS[st[t.id]].toLowerCase()+'</span></div></header>'+
- '<p>'+esc(line(t,st[t.id]))+'</p>'+(t.full&&!t.mine?'<button type="button" class="sk-more" data-page="full">Read full message</button>':'')+'<dl>'+(was===undefined?'':'<dt>While you were away</dt><dd>Before: '+before(was)+'<br>Now: '+WORDS[s]+'</dd>')+(t.done?'<dt>Proof</dt><dd>'+esc(trust(p,t))+'</dd>':'')+(s==='stuck'&&t.stuck.tried?'<dt>Already tried</dt><dd>'+esc(t.stuck.tried)+'</dd>':'')+(way?'<dt>Your answer</dt><dd>'+esc(way==='fix'?t.stuck.fix:AGAIN)+'</dd>':ans==='yes'?'<dt>Your answer</dt><dd>'+esc(t.ask.yes)+'</dd>':ans==='own'?'<dt>Your answer</dt><dd>“<bdi>'+esc(t.ask.idea)+'</bdi>”</dd>':ans==='later'?'<dt>Your answer</dt><dd>Later. I will not ask again, but you can say yes here.</dd>':'')+(need.length?'<dt>Needs first</dt><dd>'+names(need)+'</dd>':'')+(opens.length?'<dt>Leads to</dt><dd>'+names(opens)+'</dd>':'')+'</dl>'+
- '<footer>'+(s==='stuck'?btn('fix',t.stuck.fix)+btn('again',AGAIN,1):ans==='none'||ans==='later'?btn('yes',t.ask.yes)+toPage('other','Another way',1)+(t.ask.explain?toPage('explain','Explain',1):toPage('more','Ask more',1))+(ans==='none'?'<button type="button" class="sk-quiet" data-act="later">Later</button>':''):s==='future'?'':(chk?btn('ok','Looks good'):'')+(sure?'<button type="button" class="sk-btn'+(chk?' alt':'')+'" data-page="proof">See proof</button>':'')+btn('toggle',t.done?'Reopen task':'Mark as done',sure||chk)+(way||ans==='yes'||ans==='own'?btn('undo','Change answer',1):''))+(t.added?toPage('remove','Remove task',1):'')+btn('close','Close',1)+'</footer>';
+ '<p>'+esc(line(t,st[t.id]))+'</p>'+(t.full&&!t.mine?'<button type="button" class="sk-more" data-page="full">'+(t.chat?'Read more':'Read full message')+'</button>':'')+'<dl>'+(t.chat?'<dt>Chat</dt><dd>'+esc(t.chat)+'. An AI wrote this, so it can be wrong.</dd>':'')+(was===undefined?'':'<dt>While you were away</dt><dd>Before: '+before(was)+'<br>Now: '+WORDS[s]+'</dd>')+(t.done?'<dt>Proof</dt><dd>'+esc(trust(p,t))+'</dd>':'')+(s==='stuck'&&t.stuck.tried?'<dt>Already tried</dt><dd>'+esc(t.stuck.tried)+'</dd>':'')+(way?'<dt>Your answer</dt><dd>'+esc(way==='fix'?t.stuck.fix:AGAIN)+'</dd>':ans==='yes'?'<dt>Your answer</dt><dd>'+esc(t.ask.yes)+'</dd>':ans==='own'?'<dt>Your answer</dt><dd>“<bdi>'+esc(t.ask.idea)+'</bdi>”</dd>':ans==='later'?'<dt>Your answer</dt><dd>Later. I will not ask again, but you can say yes here.</dd>':'')+(need.length?'<dt>Needs first</dt><dd>'+names(need)+'</dd>':'')+(opens.length?'<dt>Leads to</dt><dd>'+names(opens)+'</dd>':'')+'</dl>'+
+ '<footer>'+(s==='stuck'?btn('fix',t.stuck.fix)+btn('again',AGAIN,1):ans==='none'||ans==='later'?btn('yes',t.ask.yes)+toPage('other','Another way',1)+(t.ask.explain?toPage('explain','Explain',1):toPage('more','Ask more',1))+(ans==='none'?'<button type="button" class="sk-quiet" data-act="later">Later</button>':''):s==='future'?'':(chk?btn('ok','Looks good'):'')+(sure?'<button type="button" class="sk-btn'+(chk?' alt':'')+'" data-page="proof">See proof</button>':'')+btn('toggle',t.done?'Reopen task':'Mark as done',sure||chk||replied(t))+(replied(t)?toPage('send','Copy my answer'):'')+(way||replied(t)||ans==='yes'||ans==='own'?btn('undo','Change answer',1):''))+(t.added?toPage('remove','Remove task',1):'')+btn('close','Close',1)+'</footer>';
 }
 
 /* ---------- Drawing the tree ---------- */
@@ -532,9 +548,9 @@ function mount(el,project,opt){
  }
  load();
  el.classList.add('sk');
- el.innerHTML='<div class="sk-app"><section class="sk-next" aria-label="What to do next"><span class="sk-sr" role="status"></span><div class="sk-next-in"></div></section><aside class="sk-rail" aria-label="Your agents">'+(opt&&opt.home?'<a class="sk-brand" href="'+esc(opt.home)+'">':'<div class="sk-brand">')+LOGO+'Nextlings'+(p.sample?'<span class="sk-sample">Sample</span>':'')+''+(opt&&opt.home?'</a>':'</div>')+'<div class="sk-agents"></div>'+
+ el.innerHTML='<div class="sk-app"><section class="sk-next" aria-label="What to do next"><span class="sk-sr" role="status"></span><div class="sk-next-in"></div></section><aside class="sk-rail" aria-label="Your agents">'+(opt&&opt.home?'<a class="sk-brand" href="'+esc(opt.home)+'">':'<div class="sk-brand">')+LOGO+'Nextlings'+(p.sample?'<span class="sk-sample">Sample</span>':p.chats?'<span class="sk-sample">Your map</span>':'')+(opt&&opt.home?'</a>':'</div>')+'<div class="sk-agents"></div>'+
  '<form class="sk-add"><label class="sk-label" for="sk-in">Add a side task</label><div><input id="sk-in" maxlength="32" autocomplete="off" placeholder="Something small"><button class="sk-btn">Add</button></div><p class="sk-note" role="status"></p><button type="button" class="sk-quiet" data-add="close">Close</button></form>'+(key?'<p class="sk-saved"><span role="status"></span>'+(p.sample?'<button type="button" data-reset="ask">Start over</button>':'')+'</p>':'')+'</aside>'+
- '<main class="sk-main">'+ground()+'<div class="sk-head"><div><h1 class="'+long(p.name,18)+'" title="'+esc(p.name)+'">'+esc(p.name)+'</h1>'+(p.sample?'<span class="sk-sample">Sample</span>':'')+(key&&p.sample?'<button type="button" class="sk-over" data-reset="ask">Start over</button>':'')+'</div><div class="sk-filters" role="group" aria-label="Show"></div></div>'+
+ '<main class="sk-main"><div class="sk-head"><div><h1 class="'+long(p.name,18)+'" title="'+esc(p.name)+'">'+esc(p.name)+'</h1>'+(p.sample?'<span class="sk-sample">Sample</span>':'')+(key&&p.sample?'<button type="button" class="sk-over" data-reset="ask">Start over</button>':'')+(opt&&opt.chats?'<p class="sk-from"><span>'+esc(opt.chats.text)+'</span><button type="button" class="sk-btn is-ink" data-chats="1">'+esc(opt.chats.label||'Add or update a chat')+'</button></p>':'')+'</div><div class="sk-filters" role="group" aria-label="Show"></div></div>'+
  '<div class="sk-view"><div class="sk-world"></div><div class="sk-zoom"><button type="button" class="sk-btn is-ink" data-z="out" aria-label="Zoom out">−</button><button type="button" class="sk-btn is-ink" data-z="in" aria-label="Zoom in">+</button><button type="button" class="sk-btn is-ink" data-z="fit">Fit</button><button type="button" class="sk-btn is-ink" data-add="open">Add side task</button></div></div></main></div>';
  var $=function(q){return el.querySelector(q)},vp=$('.sk-view'),world=$('.sk-world');
  function render(){
@@ -550,7 +566,7 @@ function mount(el,project,opt){
   $('.sk-agents').innerHTML=railHTML(p,sel,st,changed.length);$('.sk-note').textContent=note;
   var count=function(f){return p.tasks.filter(function(t){return match(t,f,st)}).length};
   $('.sk-filters').innerHTML=[['all','Everything'],['stuck','Stuck'],['needs','Needs you'],['doing','Working on it'],['todo','To complete'],['future','Future'],['side','Side tasks'],['done','Done']].map(function(f){
-   return '<button type="button" class="sk-filter" data-f="'+f[0]+'" aria-pressed="'+(filter===f[0])+'">'+(f[0]==='all'?'':'<i class="sk-key '+f[0]+'"></i>')+f[1]+' '+count(f[0])+'</button>'}).join('');
+   return '<button type="button" class="sk-filter" data-f="'+f[0]+'" aria-pressed="'+(filter===f[0])+'"'+(f[0]!=='all'&&filter!==f[0]&&!count(f[0])?' hidden':'')+'>'+(f[0]==='all'?'':'<i class="sk-key '+f[0]+'"></i>')+f[1]+' '+count(f[0])+'</button>'}).join('');
   var lit=function(t){return match(t,filter,st)&&(!sel||t.by===sel)};
   if(news)lit=function(t){return news==='files'?true:file()?(file().used||[]).indexOf(t.id)>-1:(news==='close'?up.close:changed).indexOf(t)>-1};
   if(open){var o=p.tasks.filter(function(t){return t.id===open})[0];lit=function(t){return t===o||(o.needs||[]).indexOf(t.id)>-1||(t.needs||[]).indexOf(o.id)>-1}}
@@ -584,11 +600,9 @@ function mount(el,project,opt){
   });
   /* footprints: walk from a task to the one that needs it */
   var byId={},tracks='';p.tasks.forEach(function(t){byId[t.id]=t});
-  /* too many at once are hard to follow. Then only those of the open task show, or of the next thing to do */
-  var paths=0,only=null;p.tasks.forEach(function(t){(t.needs||[]).forEach(function(i){if(byId[i]&&byId[i].stop!==t.stop)paths++})});
-  if(paths>16)only=open||(up.now?up.now.task.id:'');
+  /* only for the open task. All of them at once are hard to follow */
   p.tasks.forEach(function(t){(t.needs||[]).forEach(function(nid){
-   var a=byId[nid];if(!a||a.stop===t.stop||only!==null&&only!==t.id&&only!==a.id)return;
+   var a=byId[nid];if(!a||a.stop===t.stop||!open||open!==t.id&&open!==a.id)return;
    var A=pos(a),B=pos(t),on=open&&(open===t.id||open===a.id),x1=A.x+NW+14,y1=A.y+NH/2+14,x2=B.x-16,y2=B.y+NH/2+(t.at<0?-19:19),v=sx(t.stop)-34;
    var P=[[x1,y1],[v+4,y1],[v-14,y2],[x2,y2]],L=0,o=P[0],n,g='';for(n=1;n<=20;n++){var m=bez(P[0],P[1],P[2],P[3],n/20);L+=Math.hypot(m.x-o[0],m.y-o[1]);o=[m.x,m.y]}
    n=Math.max(2,Math.round(L/25));
@@ -631,6 +645,18 @@ function mount(el,project,opt){
   var bare=function(d){d=JSON.parse(JSON.stringify(d));delete d.seen.at;return JSON.stringify(d)},d=read();
   if(d&&d.seen&&bare(d)===bare(pack(p,fresh,drafts,0)))return;
   load();if(open&&!task(open))open=null;resetting=false;render();
+ }
+ /* the project itself changed while it is on the screen. What is open, typed or answered stays */
+ function update(next,from){
+  if(from&&opt.chats){opt.chats=from;$('.sk-from span').textContent=from.text;$('.sk-from button').textContent=from.label||'Add or update a chat'}
+  if(!next||JSON.stringify(next)===JSON.stringify(project))return;
+  save();
+  var look=function(t){return t&&JSON.stringify([t.done,t.state,t.ask&&t.ask.q,t.stuck&&t.stuck.why,t.full,t.proof])},a=document.activeElement,k=el.contains(a)&&Object.keys(a.dataset)[0],
+  at=a&&a.closest&&a.closest('.sk-idea')?'.sk-idea textarea':k?'[data-'+k.replace(/[A-Z]/g,'-$&').toLowerCase()+'="'+a.dataset[k]+'"]':'',cut=at==='.sk-idea textarea'&&[a.selectionStart,a.selectionEnd],before=open&&look(task(open));
+  project=next;load();if(open&&!task(open))open=null;if(open&&look(task(open))!==before){page='';hint=false}
+  var h=$('.sk-head h1');h.textContent=h.title=p.name;h.className=long(p.name,18);
+  render();if(fitted)fit();save();
+  var f=at&&el.querySelector(at);if(f){f.focus({preventScroll:true});if(cut)f.setSelectionRange(cut[0],cut[1])}
  }
  /* where the focus goes when a list closes */
  function home(){var f=file();return news==='close'?'[data-next=close]':f?($('.sk-world [data-file="'+f.id+'"]')?'.sk-world [data-file="'+f.id+'"]':'.sk-world [data-file=""]'):news==='files'?'.sk-world [data-file=""]':'[data-agent=chief]'}
@@ -688,7 +714,9 @@ function mount(el,project,opt){
   if(sheet(b)){b.style.left=b.style.top='';return}
   if(resetting){b.style.left=Math.max(12,(vp.clientWidth-b.offsetWidth)/2)+'px';b.style.top=Math.max(12,(vp.clientHeight-b.offsetHeight)/2)+'px';return}
   var r=(q.x+q.w)*view.k+view.x+22,l=q.x*view.k+view.x-b.offsetWidth-22,y=q.y*view.k+view.y-20;
-  var x=r+b.offsetWidth<vp.clientWidth-12?r:l>12?l:0;
+  /* footprints that only lead on start at the right side of the task. Then the bubble goes left, so it does not hide them */
+  var o=open&&task(open),far=function(u,id){var v=task(id);return v&&v.stop!==u.stop},on=o&&p.tasks.some(function(u){return (u.needs||[]).indexOf(o.id)>-1&&far(u,o.id)})&&!(o.needs||[]).some(function(id){return far(o,id)});
+  var R=r+b.offsetWidth<vp.clientWidth-12,x=R&&!(on&&l>12)?r:l>12?l:0;
   /* no room on either side: go under the task, or above it */
   if(!x){var under=y+20+q.h*view.k+22,above=y-2-b.offsetHeight;x=Math.max(12,(vp.clientWidth-b.offsetWidth)/2);y=under+b.offsetHeight<=vp.clientHeight-20||above<12?under:above}
   b.style.left=x+'px';b.style.top=Math.max(12,Math.min(y,vp.clientHeight-b.offsetHeight-20))+'px';
@@ -714,6 +742,7 @@ function mount(el,project,opt){
  }
  el.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||moved)return;
+  if(b.dataset.chats){opt.chats.go();return}
   if(b.closest('.sk-add')&&!b.dataset.add)return;
   var back=null,show=null,look=false,t;
   if(!b.dataset.z)adding=false;
@@ -743,7 +772,7 @@ function mount(el,project,opt){
    else{if(prev!=='check')from=prev;page=next}
    back=page==='other'?'.sk-bubble textarea':page==='check'?'.sk-said':next!=='back'&&ASKING[page]?'.sk-read':next==='back'?(prev==='sure'?'.sk-bubble [data-act=yes]':'.sk-bubble [data-page="'+prev+'"]'):'.sk-bubble [data-page=back]';
   }
-  else if(b.dataset.copy){copy(questionText(p,p.tasks.filter(function(x){return x.id===open})[0]),b.closest('.sk-bubble').querySelector('.sk-hint'));return}
+  else if(b.dataset.copy){t=task(open);copy(page==='send'?replyText(t):questionText(p,t),b.closest('.sk-bubble').querySelector('.sk-hint'),t.chat);return}
   else if(b.dataset.sample){hint=true;back=file()?'.sk-bubble [data-act=close]':'.sk-bubble [data-page=back]'}
   /* nothing is deleted or put live after one click */
   else if(b.dataset.act==='remove'){
@@ -752,10 +781,13 @@ function mount(el,project,opt){
    open=null;page='';note='Removed.';measure();back='#sk-in,[data-add=open]';
   }
   else if(b.dataset.act==='yes'&&page!=='sure'&&task(open).ask.sure){from=page;page='sure';hint=false;back='.sk-read'}
-  else if(b.dataset.act){page='';if(was)was=null;back='[data-task="'+open+'"]';t=p.tasks.filter(function(x){return x.id===open})[0];var act=b.dataset.act;if(act==='toggle'){t.done=t.mine=!t.done;t.viewed=t.checked=t.closed=false}else if(act==='ok')t.checked=t.viewed=true;else if(act==='yes'||act==='later')t.ask.answer=act;else if(act==='own'){t.ask.answer=act;t.ask.idea=drafts[open]}else if(act==='fix'||act==='again')t.stuck.answer=act;else if(act==='undo')delete (t.stuck&&t.stuck.answer?t.stuck:t.ask).answer;var go=act==='yes'||act==='own'||act==='fix'||act==='again';if(go||act==='undo')back=go?'.sk-bubble [data-act=close]':'.sk-bubble button';else open=null;sel=null}
+  else if(b.dataset.act){page='';if(was)was=null;back='[data-task="'+open+'"]';t=p.tasks.filter(function(x){return x.id===open})[0];var act=b.dataset.act;if(act==='toggle'){t.done=t.mine=!t.done;t.viewed=t.checked=t.closed=false}else if(act==='ok')t.checked=t.viewed=true;else if(act==='yes'||act==='later')t.ask.answer=act;else if(act==='own'){t.ask.answer=act;t.ask.idea=drafts[open]}else if(act==='fix'||act==='again')t.stuck.answer=act;else if(act==='undo')delete (t.stuck&&t.stuck.answer?t.stuck:t.ask).answer;var go=act==='yes'||act==='own'||act==='fix'||act==='again';if(go&&t.chat){page='send';back='.sk-read'}else if(go||act==='undo')back=go?'.sk-bubble [data-act=close]':'.sk-bubble button';else open=null;sel=null}
   else if(b.dataset.z){if(b.dataset.z==='fit'){where=away()?'here':'all';fit()}else zoom(b.dataset.z==='in'?1.2:1/1.2,vp.clientWidth/2,vp.clientHeight/2);return}
   else return;
-  render();if(show){if(view.k<.42){view.k=near();centre(spot(),vp.clientWidth,vp.clientHeight)}reveal()}else if(look){var sn=statuses(p);bring(p.tasks.filter(function(t){return match(t,filter,sn)&&(!sel||t.by===sel)}))}save();var f=back&&([].slice.call(el.querySelectorAll(back)).filter(function(x){return x.offsetParent})[0]||$('.sk-bubble button'));if(f)f.focus({preventScroll:true});
+  render();if(show){if(view.k<.42){view.k=near();centre(spot(),vp.clientWidth,vp.clientHeight)}reveal()}else if(look){var sn=statuses(p);bring(p.tasks.filter(function(t){return match(t,filter,sn)&&(!sel||t.by===sel)}))}save();
+  /* your answer is ready to paste right away. If the browser refuses, the button is still there */
+  if(page==='send'&&b.dataset.act&&open){var hintAt=$('.sk-bubble .sk-hint');if(hintAt)copy(replyText(task(open)),hintAt,task(open).chat,true)}
+  var f=back&&([].slice.call(el.querySelectorAll(back)).filter(function(x){return x.offsetParent})[0]||$('.sk-bubble button'));if(f)f.focus({preventScroll:true});
  });
  el.addEventListener('input',function(e){
   if(!e.target.closest('.sk-idea'))return;
@@ -764,11 +796,11 @@ function mount(el,project,opt){
  });
  /* Enter goes on to the next step, Shift and Enter makes a new line */
  el.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!e.repeat&&e.target.closest('.sk-idea')){e.preventDefault();$('.sk-bubble [data-page=check]').click()}});
- function copy(txt,out){
-  var ok=function(){out.textContent='Copied. Paste it into ChatGPT or another AI.'},old=function(){
+ function copy(txt,out,chat,quiet){
+  var ok=function(){out.textContent=chat?'Copied. Now paste it in your chat “'+chat+'”.':'Copied. Paste it into the AI you use.'},old=function(){
    var a=document.createElement('textarea'),had=document.activeElement,done=false;a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
    try{done=document.execCommand('copy')}catch(e){}
-   a.remove();if(had)had.focus({preventScroll:true});if(done)ok();else out.textContent='I could not copy it. Select the text above and copy it yourself.'};
+   a.remove();if(had)had.focus({preventScroll:true});if(done)ok();else if(!quiet)out.textContent='I could not copy it. Select the text above and copy it yourself.'};
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,old);else old();
  }
  el.addEventListener('keydown',function(e){if(e.key==='Escape'&&adding){adding=false;render();$('[data-add=open]').focus({preventScroll:true})}else if(e.key==='Escape'&&resetting)$('[data-reset=no]').click();else if(e.key==='Escape'&&news){var to=home();news=false;sel=null;render();($(to)||$('[data-agent=chief]')).focus({preventScroll:true})}else if(e.key==='Escape'&&open){var id=open;open=null;render();$('[data-task="'+id+'"]').focus({preventScroll:true})}});
@@ -824,6 +856,7 @@ function mount(el,project,opt){
   window.addEventListener('storage',function(e){if(e.key===key||e.key===null)adopt()});
  }
  if(window.ResizeObserver)new ResizeObserver(function(){if(fitted)fit();else place()}).observe(vp);
+ return {update:update};
 }
 var part=function(fn){return function(el){el.classList.add('sk');fn.apply(null,arguments)}};
 window.Nextlings={logo:LOGO,shapes:{egg:EGG,crack:CRACK,foot:FOOT},sample:SAMPLE,statuses:statuses,changes:changes,next:next,

@@ -16,13 +16,14 @@ The whole screen: chicks on the left, the project branch on the right. Call `Nex
 - Without checks, the bubble says that nothing was checked. If the person marked the task as done, it says that instead, and hides the older proof.
 - Only `http` and `https` addresses become links. `#` is for the sample: it explains that there is nothing to open.
 - `seen: {when, was}` is the last look: `when` is shown after “Since”, and `was` is a saved copy of `Nextlings.statuses(project)`. Save it when the person leaves. Leave it out on a first visit.
-- `Nextlings.changes(project)` compares that copy with now. Changed tasks get a “Changed” mark, tasks added since then get “New”, and Chief lists them, most urgent first. Opening a task, or “Mark all as seen”, clears the mark. Things the person does while looking are not counted as changes.
+- `Nextlings.changes(project)` compares that copy with now. Changed tasks and tasks added since then get a white dot, read out as “Changed” or “New”, and Chief lists them, most urgent first. Opening a task, or “Mark all as seen”, clears the mark. Things the person does while looking are not counted as changes.
 - It compares statuses only. A task that got stuck, was fixed and got stuck again looks unchanged.
 - Never set a status by hand. It is worked out from `done`, `side`, `needs`, `ask` and `stuck`.
 - Each nest holds one egg per main task, up to five. The egg cracks when work starts and hatches when it is done. With more than five tasks, the five eggs show a share of the work, and the nest gives the real count, such as “5 of 12”.
-- With more than 16 footprint paths, only those of the open task show, or of the next thing to do when nothing is open.
+- Footprints lead from a task to the ones that wait for it. They show only for the open task. When they only lead on, the bubble goes to the left of the task, so it does not hide them.
 - Chief walks along the branch as main tasks finish. Side tasks do not move Chief.
 - Any number of nests and tasks fits. `at` and a stop's `y` are optional: without them, tasks get the next free place and nests get a height. A nest has three rows above and three below. When they are full, a new column starts and the next nest moves over. If you set `y` yourself, keep neighbouring nests within 40px of each other.
+- A filter with nothing in it is hidden, unless it is the one in use.
 - A map that would be too small to read opens around the next thing to do. “Fit” shows as much as stays readable and turns into “Here” to go back. Zooming out by hand shows all of it. Zooming never hides anything.
 - `context` is optional: what the person gave, as `{id, name, kind, say, url, used: [task ids]}`. Each thing gets a root at the start of the branch. Press it to read what it is and which tasks use it. With more than five, the last root opens the full list.
 - With more than six nests, a long nest name or a full nest, everything gets more space, the count goes in the nest and the name on a sign under it.
@@ -39,3 +40,8 @@ The whole screen: chicks on the left, the project branch on the right. Call `Nex
 - `check: true` means the person must look at the finished work before later tasks can start. Until they press “Looks good” (`checked`), the task shows as Needs you and later tasks stay Future.
 - `viewed` is set when the person opens the proof or the full message, or the task itself if it has no proof. `closed` is set by “I closed it”. All three are saved, and dropped if the chick writes something new in `say`.
 - A thread is safe to close when every task in it is done, asks nothing and was seen. Tasks with the same `thread` address count as one thread.
+- Your own map: `chats` on the project turns on “Your map”, and `chat` on a task is the name of the chat it comes from. “Next” and the bubble then name that chat.
+- With `chat`, `state` holds what the chat says: `working`, `stuck`, `needs me`, `not started`, `later` or `done`. Then a task that has not begun never shows as “Working on it”.
+- With `chat`, an answer opens a text to copy into that chat. Until the chat is read again, the task shows as To complete, and “Next” reminds you to paste the answer when nothing else needs you. Nothing is sent.
+- Pass `{chats: {text, go}}` as part of the third argument for the line under the name and its “Add or update a chat” button. `reader.js` makes such a project from pasted answers.
+- `Workspace` gives back `update(project, chats)` for a project that changes while it is on the screen. What is open, typed or answered stays. `live` on a task means its map follows the chat by itself.

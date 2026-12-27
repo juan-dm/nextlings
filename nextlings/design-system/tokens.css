@@ -9,6 +9,9 @@
   --smoke: #8a8a8a;
   --graphite: #545454;
   --glyph: #1f1f1f;
+  --surface: #161616;
+  --surface-2: #262626;
+  --edge: #333333;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -21,6 +24,7 @@
   --line-thin: 2px;
   --font-display: "Bebas Neue", "Arial Narrow", sans-serif;
   --font-body: "Courier Prime", "Courier New", monospace;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 .title{font-family:var(--font-display);font-size:44px;line-height:44px;font-weight:400}
 .stop{font-family:var(--font-display);font-size:36px;line-height:32px;font-weight:400}

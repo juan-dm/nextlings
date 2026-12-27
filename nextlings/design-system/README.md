@@ -3,8 +3,10 @@ Nextlings is a brood of AI helpers that guide you through building a project. Th
 ## Look
 
 - Black and white only. `ink` is every ground, `paper` is every line and every filled shape. Greys mean less important or not yet, never decoration.
-- Fill means progress. Finished work is solid `paper`, waiting work is an outline, work you cannot reach yet is dashed in `smoke`.
-- Draw like a comic: `line` outlines, hard offset shadows with no blur, halftone dots only on the task being worked on.
+- The drawings are the playful part: chicks, tree, nests, worms, footprints. Everything around them in the app is quiet: `surface` panels, thin `edge` lines, flat buttons, no shadows on cards, no symbols behind the map.
+- White means “look here”. On task cards only Stuck and Needs you are solid `paper`. Finished work is `surface` with a tick, work you cannot reach yet is dashed. The branch and the eggs still fill with white as work finishes.
+- Halftone dots only on the task being worked on.
+- The front page keeps the comic look: hard offset shadows, thick outlines and the symbols around the pointer.
 - Stripes mean stuck, and nothing else.
 - Main tasks use `radius-md`. Side tasks use `radius-blob`, so they look softer.
 - Focus rings are solid `paper` on `ink` and solid `ink` on `paper`, 3px wide.
@@ -23,8 +25,8 @@ Eggs show each nest's progress, five at most, with a count under the nest when t
 
 ## Type
 
-- `title`, `stop` and `task` are set in Bebas Neue, which has capitals only. Write the text in sentence case anyway.
-- `speech` and `label` are set in Courier Prime. Use bold for status words and buttons.
+- The app is set in `--font-ui`, the font of the person’s own computer. Only the logo name and the nests use Bebas Neue there.
+- The front page uses Bebas Neue for headlines (capitals only, but write sentence case anyway) and Courier Prime for the rest, bold for status words and buttons.
 
 ## Words
 

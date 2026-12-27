@@ -1,4 +1,4 @@
-What a chick says when you open a task. Call `Nextlings.SpeechBubble(element, taskId, project)`.
+What a chick says when you open a task. Inside the app it is a dark `surface` panel, on the front page a white bubble. Call `Nextlings.SpeechBubble(element, taskId, project)`.
 
 If the chick has a question, it shows the ways to answer:
 

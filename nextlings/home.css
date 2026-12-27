@@ -213,7 +213,7 @@ main{position:relative;isolation:isolate;overflow-x:clip}
  .tangle{height:230px}
 }
 /* low windows: the whole first screen has to fit while it stands still */
-@media(min-width:1081px){.sk .hero h1{font-size:clamp(68px,min(8.4vw,14vh),132px)}.hero-in{padding-block:clamp(20px,min(5vw,5vh),64px)}}
+@media(min-width:1081px){.sk .hero h1{font-size:clamp(68px,min(8.4vw,13.2vh),132px)}.pitch p{margin:20px 0 22px}.hero-in{padding-block:clamp(20px,min(5vw,5vh),64px)}}
 @media(max-width:620px) and (max-height:640px){
  .chief{min-height:132px;padding-block:8px}.chief .sk-sticker{width:44px;height:44px}.sk .chief h2{font-size:24px;line-height:23px}
  .sk .chief p,.chat.now p{font-size:14px;line-height:17px}.sk .pile{height:380px;margin-top:12px}

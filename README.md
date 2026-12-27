@@ -2,29 +2,63 @@
 
 Build with AI without losing the thread.
 
-Nextlings keeps your AI-built project organized on one living map, so you always know what's done, what's happening and what comes next.
+For people who build with AI and aren't programmers. Your AI updates one living map of your whole project, so you can keep track and always know what to do next.
 
-## Try it
+- **Website:** <https://nextlings.amplify.app>
+- **Sample:** <https://nextlings.amplify.app/sample.html>
+- **The real map of how Nextlings was made:** <https://nextlings.amplify.app/our-map.html>
 
-Open <https://nextlings.amplify.app>, or open `nextlings/index.html` in a browser. That is the front page. "Try the sample" opens `nextlings/sample.html`.
+Made for the AWS Amplify Your Ideas Competition.
 
-There is nothing to install and no build step: it is plain HTML, CSS and JavaScript.
+## The problem
+
+One project becomes many AI chats. One waits for an answer, one is stuck, one says it is done. It is hard to see which one to follow and what comes first.
+
+## How it works
+
+1. You send one message to the AI you already use, in your project folder.
+2. From then on, your AI keeps a small text file there, `.nextlings/map.js`: tasks, status, questions, and what was and wasn't checked.
+3. Nextlings reads that file and draws the map. When the file changes, the map changes.
+
+There is no AI inside Nextlings, no account and nothing to install. The page reads the file as text and never runs anything in it.
+
+"Next" puts the work in a fixed order: first the work that has stopped until you answer, then finished work you have to check, then the rest.
 
 ## What works today
 
-- The sample project: the map, "Next", answering questions, proof of finished work, and saving in your browser.
-- Map your own project: you send your AI one message, and it keeps a map in your project folder that the page follows. You can also paste an answer from a chat. The steps on the map fit the project, so it also works for a trip, a book or an event.
-- Share your map: a button on your own map shows exactly what others will see, asks twice, and gives a link. Whoever has the link can look, not change anything. You can delete it, and after 90 days it is gone by itself.
-- The sample project, Swimspot, is made up, and no AI is connected.
-- On your own map, you still paste your answers in the chat yourself. The Mac app, which is meant to bring them there, is not built yet.
+- **The sample:** the map, "Next", answering questions, proof of finished work, and saving in your browser. The project in it is made up, and no AI is connected.
+- **Your own map:** it follows your project folder by itself. For a chat without a folder, you can paste its answer.
+- **Share this map:** saves a copy in the database on AWS Amplify and gives you a link. Others can look, not change it. You can delete it, and the link stops working after 90 days.
+- It also works for a trip, a book or an event.
+
+## What doesn't work yet
+
+- You still paste your answers into the chat yourself. A Mac app that brings them there is planned.
+- The map is only as true as your AI keeps it.
+- Not tried yet: Firefox, a real phone, and a project that runs for many weeks.
+
+## Run it yourself
+
+There is no build step: it is plain HTML, CSS and JavaScript. Download the code and open `nextlings/index.html` in a browser. Everything except sharing works that way.
+
+To put your own copy on AWS Amplify, you need an AWS account and the AWS CLI:
+
+1. Choose your own app name, and put it in `amplify.jsonc` (`name`) and in `publish.sh` (`app=`).
+2. Create the app: `aws amplifygen3 create --name YOUR-NAME --region eu-north-1`
+3. The first time, make the test version and its database: `./publish.sh preview first`
+4. Then publish the test version, now with sharing: `./publish.sh`
+5. For the real website, do the same with `./publish.sh production first` and `./publish.sh production`
+
+On the free plan, Amplify switches a database off after 7 days without any use. To switch it on again: `aws amplifygen3 backend resume --app YOUR-NAME`.
 
 ## Where things are
 
-- `nextlings/`: the front page, the sample and the design system. Start with `nextlings/HANDOFF.md`.
-- `migrations/`: the Postgres database on AWS Amplify for shared maps. Nobody can list or change them.
-- `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that puts the website there.
+- `nextlings/`: the website, the sample and the design system. Start with `nextlings/HANDOFF.md`.
+- `nextlings/reader.js`: the message for your AI, and the code that reads its map.
+- `migrations/`: the Postgres database for shared maps, and its rules.
+- `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that publishes the website.
 - `public/`: the first small test page for AWS Amplify.
-- `docs/proof.md`: how the AWS Amplify skill was set up and used.
+- `docs/proof.md`: how the AWS Amplify skill was installed and used.
 
 ## Licence
 

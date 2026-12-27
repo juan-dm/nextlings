@@ -70,7 +70,7 @@ This first step proved the setup with a test page only.
 
 Live: <https://nextlings.amplify.app>
 
-App: `nextlings`. Region: `eu-north-1` (Stockholm). Environment: `production`, after a test in `preview`. The AWS account is on the free plan. No backend.
+App: `nextlings`. Region: `eu-north-1` (Stockholm). Environment: `production`, after a test in `preview`. The AWS account is on the free plan. There was no backend at that moment: it came later the same day, see section 5.
 
 Claude Code used the `aws-amplify` skill again. From its `references/core-routes.md`: a plain site on Amplify cannot set response headers.
 So `publish.sh` puts the fonts inside a stylesheet for the page that runs in a visitor's own project folder.
@@ -90,3 +90,23 @@ Visit: https://nextlings.amplify.app
 ```
 
 Checked after it: all 20 files online are the same as the local ones, and the front page, the sample and a map in a project folder work in Chrome.
+
+## 5. The database for "Share this map" (2026-12-27)
+
+Claude Code invoked the `aws-amplify` skill again, before the database files were written, with this request:
+
+> Gen 3 backend for an existing static site: small Postgres table and share-link endpoint, local stack, preview environment
+
+What was built with it:
+
+| Part | Where |
+| --- | --- |
+| The backend is switched on, and accounts are switched off | `amplify.jsonc` |
+| One Postgres table that nobody can read, list or change directly (row level security, no rights for visitors) | `migrations/20261227100000_shared_maps.sql` |
+| Three functions, the only way in: save one map, open one map, delete one map with its key | the same file |
+| Maps arrive encoded, because Amplify's firewall refused normal project text such as `../` | `migrations/20261227190000_share_map_encoded.sql` |
+| The database address is filled in while publishing | `publish.sh` |
+
+It went to `preview` first and then to `production`, both with `publish.sh`, which runs `aws amplifygen3 deploy`. That command also applies the files in `migrations/`.
+
+Checked on the real website: 16 of 16 checks of what a stranger can and cannot do, and 42 of 42 steps in a browser, from the share button to a deleted link.

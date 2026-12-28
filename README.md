@@ -22,12 +22,12 @@ One project becomes many AI chats. One waits for an answer, one is stuck, one sa
 
 There is no AI inside Nextlings, no account and nothing to install. The page reads the file as text and never runs anything in it.
 
-"Next" puts the work in a fixed order: first the work that has stopped until you answer, then finished work you have to check, then the rest.
+"Next" puts the work in a fixed order: first the work that has stopped until you answer, then finished work you have to check, then the rest. If nothing needs you and no work is running, it names the task to start with: the one most other tasks wait for.
 
 ## What works today
 
 - **The sample:** the map, "Next", answering questions, proof of finished work, and saving in your browser. The project in it is made up, and no AI is connected.
-- **Your own map:** it follows your project folder by itself. For a chat without a folder, you can paste its answer.
+- **Your own map:** it follows your project folder by itself. For a chat without a folder, you can paste its answer. Every project gets its own map and its own link.
 - **Share this map:** saves a copy in the database on AWS Amplify and gives you a link. Others can look, not change it. You can delete it, and the link stops working after 90 days.
 - It also works for a trip, a book or an event.
 
@@ -35,6 +35,7 @@ There is no AI inside Nextlings, no account and nothing to install. The page rea
 
 - You still paste your answers into the chat yourself. A Mac app that brings them there is planned.
 - The map is only as true as your AI keeps it.
+- Only one other person has tried it so far, for a short time, with five project ideas. They found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed.
 - Not tried yet: Firefox, a real phone, and a project that runs for many weeks.
 
 ## Run it yourself

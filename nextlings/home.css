@@ -1,5 +1,7 @@
 /* The front page. Colours, letters and lines come from design-system/tokens.css */
 html{scroll-behavior:smooth;background:var(--ink)}
+/* the page gets longer when motion.js starts. Without this, a reload halfway down ends up somewhere else */
+html,body{overflow-anchor:none}
 body.sk{isolation:isolate;margin:0;font-size:18px;line-height:27px;overflow-x:clip}
 .wrap{width:min(1240px,100% - 2*clamp(20px,5vw,64px));margin-inline:auto}
 .sk .skip{position:absolute;left:12px;top:-60px;z-index:9;padding:10px 14px;background:var(--paper);color:var(--ink)}

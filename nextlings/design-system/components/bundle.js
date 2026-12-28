@@ -201,7 +201,8 @@ function newsList(p,st,fresh){
 }
 /* ---------- Next: the one thing to do now. Worked out from the tasks, never stored ---------- */
 /* rank 1: stopped until you answer. 2: finished, and the next step waits until you check it. 3: the rest. 4: you said later.
-   Ties: holds up the most later tasks, then `since` (waiting longest), then the order of the plan */
+   Ties: holds up the most later tasks, then `since` (waiting longest), then the order of the plan.
+   Nothing on that list and nobody at work, in a real chat: then the task to start with (kind `start`), the open one that most others wait for */
 function next(p,st){
  st=st||statuses(p);
  var held=function(id){
@@ -224,6 +225,10 @@ function next(p,st){
  list.sort(function(a,b){return a.rank-b.rank||b.holds.length-a.holds.length||(age(a)===age(b)?0:age(a)<age(b)?-1:1)||a.i-b.i});
  /* what you put off waits for as long as some chick has work */
  var rest=list.length&&list[0].later&&busy;
+ if(!list.length&&!busy&&!p.tasks.some(replied)){
+  var open=p.tasks.filter(function(t){return t.chat&&st[t.id]==='todo'}).map(function(t,i){return {task:t,kind:'start',holds:held(t.id),i:i}}).sort(function(a,b){return b.holds.length-a.holds.length||a.i-b.i});
+  if(open.length)return {now:open[0],after:null,more:0,also:open.length-1,busy:false,close:closable(p,st)};
+ }
  return {now:rest?null:list[0]||null,after:(rest?list[0]:list[1])||null,more:Math.max(0,list.length-(rest?1:2)),busy:busy,close:closable(p,st)};
 }
 /* threads that are finished, ask nothing and whose result was seen. A thread can hold several tasks: then all of them count */
@@ -234,9 +239,13 @@ function closable(p,st){
  return out;
 }
 function who(p,t){var a=p.agents.filter(function(x){return x.id===t.by})[0];return a?a.name:t.by}
-function nextTitle(p,x){var n=who(p,x.task);return x.kind==='stuck'?'Help '+n:x.kind==='ask'?'Answer '+n:'Check '+n+'’s work'}
+function nextTitle(p,x){var n=who(p,x.task);return x.kind==='start'?'Start with':x.kind==='stuck'?'Help '+n:x.kind==='ask'?'Answer '+n:'Check '+n+'’s work'}
 function nextWhy(p,x){
  var n=who(p,x.task),h=x.holds,wait=h.length?'“'+clip(h[0].title)+'”'+(h.length>1?' and '+(h.length-1)+' more '+(h.length===2?'task':'tasks'):'')+' can’t start until ':'';
+ if(x.kind==='start'){
+  var ask=x.task.live?'Ask your AI to start on it.':'ask your AI to start on it.',others=h.length+(h.length===1?' other task waits for it.':' other tasks wait for it.');
+  return p.view?'Nothing is in its way'+(h.length?', and '+others:'.'):ask+' '+(h.length?others:'Nothing is in its way.');
+ }
  if(x.later)return 'You said later. '+(wait?wait+'you answer.':'No chick is working now, so this is a good moment.');
  if(x.kind==='stuck')return n+' is stuck. '+(wait?wait+'you choose what to do.':n+' has stopped until you choose what to do.');
  if(x.kind==='ask')return wait?wait+'you answer.':x.task.side?'It is a side task, so nothing else is waiting for it.':n+' can’t start this until you answer.';
@@ -253,9 +262,9 @@ function nextHTML(p,x){
   t='Nothing needs you right now';
   why=w.length?who(p,w[0])+' is working on “'+clip(w[0].title)+'”'+(w.length>1?', and '+(w.length-1)+' more '+(w.length===2?'task is':'tasks are')+' in progress':'')+'. If something needs you, it shows up here.':all?'The whole plan is finished.':p.view?'Open a task on the branch to see what it is about.':p.chats?p.chats.some(function(c){return c.live})?'When your AI changes something, it shows up here by itself.':'When a chat has moved on, update it here to see what changed.':'No chick is working either. Open a task on the branch to see what it waits for.';
  }
- return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now||paste?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+((x.now?x.now.task:paste?due:{}).chat?'<b>'+(p.view?'Chat':'In your chat')+' “'+esc((x.now?x.now.task:due).chat)+'”:</b> ':'')+esc(why)+'</p></div>'+
+ return sticker('chief',72)+'<div class="sk-next-txt">'+(x.now||paste?'<span class="sk-label">Next</span>':'')+'<h2>'+esc(t)+'</h2><p>'+((x.now?x.now.task:paste?due:{}).chat&&!(x.now&&x.now.kind==='start'&&(p.view||x.now.task.live))?'<b>'+(p.view?'Chat':'In your chat')+' “'+esc((x.now?x.now.task:due).chat)+'”:</b> ':'')+esc(why)+'</p></div>'+
  (x.now||paste?'<button type="button" class="sk-btn" data-next="'+esc((x.now?x.now.task:due).id)+'">Take me there</button>':'')+
- '<div class="sk-after">'+(x.now?'<span>'+(a?'After that: '+esc(nextTitle(p,a).replace(/^./,function(l){return l.toLowerCase()}))+(a.later?', which you put off':'')+'.'+(x.more?' Then '+x.more+' more.':''):due?'After that: paste your '+(mine.length>1?mine.length+' answers in your chats.':'answer about “'+esc(clip(due.title))+'” in your chat.'):'After that, nothing else needs you.')+'</span>':a?link(a.task.id,'For later: '+clip(a.task.title))+(x.more?'<span>and '+x.more+' more</span>':''):'')+
+ '<div class="sk-after">'+(x.now?'<span>'+(a?'After that: '+esc(nextTitle(p,a).replace(/^./,function(l){return l.toLowerCase()}))+(a.later?', which you put off':'')+'.'+(x.more?' Then '+x.more+' more.':''):due?'After that: paste your '+(mine.length>1?mine.length+' answers in your chats.':'answer about “'+esc(clip(due.title))+'” in your chat.'):x.now.kind==='start'?x.also?x.also+(x.also===1?' other task can start too.':' other tasks can start too.'):'No question is waiting for you.':'After that, nothing else needs you.')+'</span>':a?link(a.task.id,'For later: '+clip(a.task.title))+(x.more?'<span>and '+x.more+' more</span>':''):'')+
  (c?link('close',c+(c===1?' thread is':' threads are')+' safe to close'):'')+'</div>';
 }
 function filesHTML(p){

@@ -65,7 +65,7 @@ Sharing a map (`share.html`, `share.js`, `share.css`): it is saved in the databa
 - Work out a task's status from `done`, `side`, `needs`, `ask` and `stuck`. Never store it by hand. Only your own map adds `state`, which is what the chat itself says.
 - The map works out its own places in `layout()`. Do not place tasks by hand in the real app: leave `at` out. Test with `big-project.html`, a made-up big project.
 - Any name can be long or strange. Give every new place that shows one a limit, and keep the full text one click away.
-- Work out what comes next with `Nextlings.next(project)`. Never store or type in the order. Ten agreed situations test the order. They are kept in the private design notes, not in this repository.
+- Work out what comes next with `Nextlings.next(project)`. Never store or type in the order. When nothing needs the person and no work is running, it gives the open task that most others wait for (`kind: 'start'`), only on your own map. Ten agreed situations test the order, and sixteen more were added later. They are kept in the private design notes, not in this repository.
 - Chief never closes a thread. It only says which ones are safe to close.
 - The floating chick is not built yet. When it is, show only “Yes” and “More”, with the other choices inside “More”.
 - Deleting, undoing work or putting something live always needs a second yes. Use `ask.sure`.

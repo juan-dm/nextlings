@@ -7,6 +7,8 @@
  function day(t){var d=new Date(t);return d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]}
  function links(){try{var l=JSON.parse(localStorage.getItem(KEY));return Array.isArray(l)?l.filter(function(x){return x&&/^[0-9a-f-]{36}$/.test(x.id)&&/^[0-9a-f]{32}$/.test(x.key)}):[]}catch(e){return []}}
  function keep(l){try{if(l.length)localStorage.setItem(KEY,JSON.stringify(l));else localStorage.removeItem(KEY);return true}catch(e){return false}}
+ /* the project you came from, when this browser holds more than one (your-map.js) */
+ function back(){var id='';try{id=sessionStorage.getItem('nextlings:back')||''}catch(e){}return /^[a-z0-9]{8}$/.test(id)?'?map='+id:''}
  function ask(what,args){
   var stop=new AbortController(),t=setTimeout(function(){stop.abort()},20000);
   return fetch(C.url+'/rest/rpc/'+what,{method:'POST',headers:{apikey:C.key,'content-type':'application/json'},body:JSON.stringify(args),signal:stop.signal,credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){
@@ -73,7 +75,7 @@
   head('<h1>'+(fresh?'Your link is ready':'Maps you share')+'</h1><p class="intro">'+(fresh?'Send it to the people who may see your map.':l.length?'Only this browser can delete these links.':'You share nothing from this browser. Open your own map and press “Share this map”.')+'</p>'+
   (key?'<p class="hint" style="border-color:currentColor">This browser can’t remember your link. Copy it now. You can delete it only while this page is open.</p>':'')+
   (l.length?'<div class="two" style="grid-template-columns:minmax(0,1fr)"><section class="card"><ul class="mine">'+l.reverse().map(function(x){return '<li data-id="'+x.id+'"><b>'+esc(x.name)+'</b>, shared on '+day(x.at)+'<a class="link" href="'+esc(HERE)+'#v='+x.id+'" target="_blank" rel="noopener">'+esc(HERE)+'#v='+x.id+'</a><div>'+button('copy','Copy the link')+button('remove','Delete this link',1)+'<small role="status"></small></div></li>'}).join('')+'</ul></section></div>':'')+
-  '<p class="promise"><a href="your-map.html" style="color:inherit">Go to your own map</a></p>');
+  '<p class="promise"><a href="your-map.html'+back()+'" style="color:inherit">Go to your own map</a></p>');
   if(fresh)$('[data-do=copy]').focus({preventScroll:true});
  }
 

@@ -238,11 +238,23 @@
   return out;
  }
 
+ /* the form and the made-up bakery from our own message are nobody's project. People paste them along with the answer.
+    They go out as a whole map, because their numbers would mix with the real ones */
+ function ours(l){
+  var t=l.filter(function(x){return /^TASK\b/i.test(x)}),n=l.filter(function(x){return /^NOTE\s*:/i.test(x)});
+  return t.length>0&&t.length===n.length&&t.concat(n).every(function(x){return MESSAGE.indexOf('\n'+x+'\n')>-1});
+ }
+ function lines(text){
+  var out=[],map=[],end=function(){if(!ours(map))out=out.concat(map);map=[]};
+  String(text||'').slice(0,MAX.text).split(/\r?\n/).forEach(function(l){
+   l=l.replace(/^[\s>*`#•-]+/,'').replace(/\*\*|`+$/g,'').trim();map.push(l);if(/^END OF MAP/i.test(l))end();
+  });
+  end();return out;
+ }
  /* one answer -> what it says, line by line. Unknown lines are counted, never guessed */
  function read(text){
   var out={tasks:[],given:[],odd:0,ended:false,isMessage:/WHAT MAKES A GOOD MAP/.test(text)&&/HOW TO WORK/.test(text)},t=null,byN={};
-  String(text||'').slice(0,MAX.text).split(/\r?\n/).forEach(function(l){
-   l=l.replace(/^[\s>*`#•-]+/,'').replace(/\*\*|`+$/g,'').trim();
+  lines(text).forEach(function(l){
    if(!l||/^(NEXTLINGS MAP|text$|plaintext$|markdown$)/i.test(l))return;
    if(/^END OF MAP/i.test(l)){out.ended=true;t=null;return}
    var m=l.match(/^TASK(?:\s+[A-Z]?(\d{1,3}))?\s*[:.]\s*(.+)$/i),k,v;
@@ -265,8 +277,6 @@
    else if(k==='NOT CHECKED')t.unchecked.push(v);
    else t[k]=v;
   });
-  /* the made-up bakery from the message is not somebody's project */
-  if(out.PROJECT==='Corner Bakery'&&out.tasks.every(function(t){return MESSAGE.indexOf(': '+t.title)>-1}))out.tasks=[];
   out.nests=nests(out.NESTS,out.tasks);
   out.tasks.forEach(function(t,i){
    t.stage=find(out.nests,t.STAGE);

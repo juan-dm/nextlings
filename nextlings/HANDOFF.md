@@ -1,7 +1,5 @@
 # Nextlings: handoff
 
-The app was called Hatchlings until 26 December 2026.
-
 A working front-end prototype. AI helpers (chicks) sit on the left, and the project is a tree branch on the right. Plain HTML, CSS and JavaScript: no build step, no packages.
 
 ## Start here
@@ -26,9 +24,8 @@ A working front-end prototype. AI helpers (chicks) sit on the left, and the proj
   - **Paste** (for chats without a folder). You copy a message (`MESSAGE`), and paste the answer. Several chats fit on one map, also next to a folder. Another project gets a map of its own in the same browser (“Start a new map”): it has an id in the address (`?map=…`) and its own place in the storage. The first project has none, so older maps still open. A chat that was put on the wrong map can be moved to its own (“Move to its own map”, or “Split them all”), with the answers you gave. The page with your chats has a button to open each project. If our own form or example is pasted along with the answer, `lines` in `reader.js` leaves it out
   - **Nests that fit the project.** The AI writes the big steps in one line (`NESTS: Ideas | Book | Pack | Go`), 3 to 6 of them. The last one is the moment it was all for, such as the journey or the party. Software always gets Plan, Design, Build, Test and Launch, and so does a map without that line. The page takes at most eight. With several chats the folder's nests lead (else the first chat's), and a nest from another chat joins when it holds a task (`nests`, `find` and `join` in `reader.js`). On your own map the chicks describe their work in general words (`JOB` in `reader.js`), because it may not be software. If it is not, Designer is called Artist and Builder is called Maker (`NAME`). The sample keeps the software words
 - `reader.js`: both messages, reading the map (`read`), and putting chats together (`project`). In the file, each task has its own `CHAT` line. The message for a next pasted chat lists the tasks on the map, so that AI can write `SAME AS: A2` for the same piece of work. When chats do not agree, the newest one counts, but it never hides something that needs the person (`pick`)
-- `sample.html`: the full screen, running on sample data (called `index.html` until 26 December 2026). `home` in its settings makes the logo a link back to the front page
+- `sample.html`: the full screen, running on sample data. `home` in its settings makes the logo a link back to the front page
 - `big-project.html` and `phone-view.html`: only for testing. A made-up project with 80 tasks, and the sample at phone size. Keep them beside `sample.html`: some viewers block files outside a page's own folder. Leave them off the website
-- `reference/`: screenshots of the default view, an open task and a selected chick (1 to 3, made before Needs you was added), and a chick asking a question (4 and 5, made before Stuck and the new logo), a stuck chick (6 and 7), what changed (8 and 9), proof (10 and 11), and answering a question: the choices, another way, explain, and before and now (12 to 15), and “Are you sure?”, the saved note and starting over (16 to 18), and “Next”, nothing to do, safe to close, and “Next” in a narrow window (19 to 22, where 22 shows the older phone layout), a big project (23 and 24), phones (25 to 27), and the roots, an open file, a big project after “Fit”, and Scout with the new hat (28 to 31). Pictures 1 to 27 and 29 still show the old name and Scout’s old eggshell. Pictures 1 to 27 were made before the roots, and 24 shows the older “Fit”. All of them show the older comic look, from before the map was made quieter (26 December 2026). Pictures 1 to 18 were made before the “Next” card, so the map sits higher in them. The words in 4 to 10 are older
 - `design-system/tokens.json` and `tokens.css`: colours, type, spacing, corners, outlines
 - `design-system/components/bundle.js`: all drawings and behaviour, readable and unminified
 - `design-system/components/bundle.css`: all styling
@@ -55,7 +52,7 @@ Sharing a map (`share.html`, `share.js`, `share.css`): it is saved in the databa
 - “Safe to close” lists sample threads. “I closed it” only takes them off the list.
 - The files at the roots are made up. Whether the real app can read them from the AI chats is not tested.
 - Pinching in Safari and the keyboard of a real phone were only imitated in tests. Try both on real devices.
-- The front page says the Mac app is coming, with nothing to download. Change that text only when there is a signed app.
+- The front page says the desktop app is coming, with nothing to download. Change that text only when there is a signed app.
 
 ## Rules to keep
 
@@ -65,8 +62,8 @@ Sharing a map (`share.html`, `share.js`, `share.css`): it is saved in the databa
 - Work out a task's status from `done`, `side`, `needs`, `ask` and `stuck`. Never store it by hand. Only your own map adds `state`, which is what the chat itself says.
 - The map works out its own places in `layout()`. Do not place tasks by hand in the real app: leave `at` out. Test with `big-project.html`, a made-up big project.
 - Any name can be long or strange. Give every new place that shows one a limit, and keep the full text one click away.
-- Work out what comes next with `Nextlings.next(project)`. Never store or type in the order. When nothing needs the person and no work is running, it gives the open task that most others wait for (`kind: 'start'`), only on your own map. Ten agreed situations test the order, and sixteen more were added later. They are kept in the private design notes, not in this repository.
+- Work out what comes next with `Nextlings.next(project)`. Never store or type in the order. When nothing needs the person and no work is running, it gives the open task that most others wait for (`kind: 'start'`), only on your own map. Ten agreed situations test the order, and sixteen more were added later. They are in `../tests/next.test.mjs`.
 - Chief never closes a thread. It only says which ones are safe to close.
 - The floating chick is not built yet. When it is, show only “Yes” and “More”, with the other choices inside “More”.
 - Deleting, undoing work or putting something live always needs a second yes. Use `ask.sure`.
-- If you port this to React or another framework, first mount the existing bundle as it is, then replace parts one at a time and compare with `reference/`.
+- If you port this to React or another framework, first mount the existing bundle as it is, then replace parts one at a time and compare with the original.

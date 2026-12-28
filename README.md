@@ -10,6 +10,8 @@ For people who build with AI and aren't programmers. Your AI updates one living 
 
 Made for the AWS Amplify Your Ideas Competition.
 
+![The sample: a project as a tree branch with five nests, and the one thing to do next at the top](docs/pictures/sample.png)
+
 ## The problem
 
 One project becomes many AI chats. One waits for an answer, one is stuck, one says it is done. It is hard to see which one to follow and what comes first.
@@ -19,6 +21,8 @@ One project becomes many AI chats. One waits for an answer, one is stuck, one sa
 1. You send one message to the AI you already use, in your project folder.
 2. From then on, your AI keeps a small text file there, `.nextlings/map.js`: tasks, status, questions, and what was and wasn't checked.
 3. Nextlings reads that file and draws the map. When the file changes, the map changes.
+
+![You answer your AI in the chat, your AI updates one text file, and Nextlings draws the map from it](docs/pictures/how-it-works.png)
 
 There is no AI inside Nextlings, no account and nothing to install. The page reads the file as text and never runs anything in it.
 
@@ -33,7 +37,7 @@ There is no AI inside Nextlings, no account and nothing to install. The page rea
 
 ## What doesn't work yet
 
-- You still paste your answers into the chat yourself. A Mac app that brings them there is planned.
+- You still paste your answers into the chat yourself. A desktop app that brings them there is planned.
 - The map is only as true as your AI keeps it.
 - User testing has only just started: one short round, five people who build with AI, five projects. All five said the map makes it easier to keep track, and that they will keep using it. They found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed. How much time it saves is not measured yet.
 - Not tried yet: Firefox, a real phone, and a project that runs for many weeks.
@@ -69,6 +73,7 @@ On the free plan, Amplify switches a database off after 7 days without any use. 
 - `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that publishes the website.
 - `public/`: the first small test page for AWS Amplify.
 - `docs/proof.md`: how the AWS Amplify skill was installed and used.
+- `docs/pictures/`: the two pictures on this page.
 
 ## Licence
 

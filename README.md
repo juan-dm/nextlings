@@ -35,7 +35,7 @@ There is no AI inside Nextlings, no account and nothing to install. The page rea
 
 - You still paste your answers into the chat yourself. A Mac app that brings them there is planned.
 - The map is only as true as your AI keeps it.
-- Only one other person has tried it so far, for a short time, with five project ideas. They found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed.
+- User testing has only just started: one short round, five people who build with AI, five projects. All five said the map makes it easier to keep track, and that they will keep using it. They found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed. How much time it saves is not measured yet.
 - Not tried yet: Firefox, a real phone, and a project that runs for many weeks.
 
 ## Run it yourself

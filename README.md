@@ -42,6 +42,14 @@ There is no AI inside Nextlings, no account and nothing to install. The page rea
 
 There is no build step: it is plain HTML, CSS and JavaScript. Download the code and open `nextlings/index.html` in a browser. Everything except sharing works that way.
 
+To run the tests, you only need Node.js 22 or newer:
+
+```
+node --test tests/*.test.mjs
+```
+
+They check the rules behind "Next", how a map is read, and what is left out when you share one. They don't open the pages in a browser and don't test the online database.
+
 To put your own copy on AWS Amplify, you need an AWS account and the AWS CLI:
 
 1. Choose your own app name, and put it in `amplify.jsonc` (`name`) and in `publish.sh` (`app=`).
@@ -56,6 +64,7 @@ On the free plan, Amplify switches a database off after 7 days without any use. 
 
 - `nextlings/`: the website, the sample and the design system. Start with `nextlings/HANDOFF.md`.
 - `nextlings/reader.js`: the message for your AI, and the code that reads its map.
+- `tests/`: automatic checks of the rules and the reader.
 - `migrations/`: the Postgres database for shared maps, and its rules.
 - `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that publishes the website.
 - `public/`: the first small test page for AWS Amplify.

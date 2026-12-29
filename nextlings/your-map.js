@@ -13,7 +13,8 @@
  if(L){var h=0;location.pathname.split('').forEach(function(c){h=(h*31+c.charCodeAt(0))|0});KEY+=':'+(h>>>0).toString(36);MAP+=':'+(h>>>0).toString(36)}
  function live(){return chats.filter(function(c){return c.folder})[0]}
  /* read the map file next to this page. A page on your computer may not read files, but it may load one as a script.
-    So the map is a comment inside a function: only its text is used, and nothing in it runs */
+    So the map is a comment inside a function, and only its text is used. The file itself does load as a script, like any file
+    your AI writes for you. That is why the page around it may not load from other places or connect to anything (live.js) */
  function look(){
   var text=null,s=document.createElement('script');
   window.nextlings=function(f){var v=String(f);text=v.slice(v.indexOf('/*')+2,v.lastIndexOf('*/')).trim()};

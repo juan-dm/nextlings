@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<!-- this page may not send anything anywhere: the browser itself blocks it -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<!-- this page may only load its own files, and may not connect to anything: the browser itself blocks it -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Nextlings: map your own project</title>
 <meta name="description" content="See your whole project on one map, with the one thing to do next. Your AI updates it while it works. Free, no account.">
 <meta name="theme-color" content="#000000">

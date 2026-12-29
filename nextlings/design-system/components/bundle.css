@@ -354,6 +354,23 @@ a.sk-brand:focus-visible{outline-offset:-5px}
  .sk-view .sk-bubble header .sk-sticker{width:52px;height:52px}
  .sk-view .sk-bubble footer{position:sticky;bottom:-14px;margin:4px 0 -14px;padding:8px 0 14px;gap:8px;background:var(--paper)}
 }
+/* A task is done: its egg shakes, cracks and hatches. Without the animation only the chick is there */
+.sk-hatch *{transform-box:fill-box}
+.sk-shell>*{opacity:0}
+.sk-born{transform-origin:50% 100%;animation:sk-born 2s .3s backwards}
+.sk-shell{transform-origin:50% 90%;animation:sk-shake 2s .3s backwards}
+.sk-shell-low{animation:sk-low 2s .3s backwards}
+.sk-shell-cap{transform-origin:50% 100%;animation:sk-cap 2s .3s backwards}
+.sk-shell>.sk-crack{animation:sk-crack 2s .3s backwards}
+@keyframes sk-born{0%,54%{opacity:0;transform:translateY(8px) scale(.5)}56%{opacity:1}70%{transform:translateY(-9px) scale(1.14)}84%{transform:translateY(0) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes sk-shake{0%,4%,20%,24%,40%,46%{transform:none}8%,28%,43%{transform:rotate(-13deg)}14%,34%,50%{transform:rotate(13deg)}54%,100%{transform:none}}
+@keyframes sk-low{0%,56%{opacity:1}62%,100%{opacity:0}}
+@keyframes sk-cap{0%,54%{opacity:1;transform:none}70%{opacity:1}82%,100%{opacity:0;transform:translate(17px,-40px) rotate(70deg)}}
+@keyframes sk-crack{0%,22%{opacity:0}23%,54%{opacity:1}55%,100%{opacity:0}}
+.is-cracked .sk-shell>.sk-crack{animation-name:sk-cracked}
+@keyframes sk-cracked{0%,54%{opacity:1}55%,100%{opacity:0}}
+.sk-task.is-born .sk-tick{animation:sk-tick 2.3s backwards}
+@keyframes sk-tick{0%,64%{opacity:0;transform:scale(.2)}66%{opacity:1}80%{transform:scale(1.5) rotate(-8deg)}100%{transform:none}}
 @media (prefers-reduced-motion: reduce){.sk *{animation:none!important;transition:none!important}}
 /* little room: only the button of your own map, next to the name. Each task still says that an AI wrote it */
 @media(max-width:1200px),(max-height:860px){.sk-head>div:has(.sk-from){display:flex;align-items:center;gap:10px 18px}.sk-from{margin:0!important;flex:none}.sk-from span{display:none}}

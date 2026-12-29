@@ -461,14 +461,26 @@ function nestName(q,list,roomy){
  return roomy?'<b>'+count+'</b><span class="sk-sign">'+esc(q.name)+'</span><span class="sk-sr">'+(n?'hatched':'')+'</span>':
   '<b class="'+long(q.name,10)+'">'+esc(q.name)+'</b>'+(n>EGGS?'<span class="sk-count-tag">'+count+' done</span>':'<span class="sk-sr">'+count+' hatched</span>');
 }
-function nest(list,st,on){
+/* how many chicks a nest shows */
+function chicks(list,st){return eggs(list,st).filter(function(t){return st[t.id]==='done'}).length}
+/* An egg that hatches: it shakes, cracks, and breaks along the crack. Everything here is invisible unless the animation runs (bundle.css) */
+function hatching(chick,cracked){
+ var id=++gid,half=function(cls,poly){return '<clipPath id="skh'+cls+id+'"><path d="'+poly+'"/></clipPath><g class="sk-shell-'+cls+'"><path clip-path="url(#skh'+cls+id+')" d="'+EGG+'" fill="#fff" stroke="#000" stroke-width="3"/></g>'},c=CRACK.slice(7);
+ return '<g class="sk-hatch'+(cracked?' is-cracked':'')+'"><g class="sk-born">'+chick+'</g><g class="sk-shell">'+half('low','M-30 -4L-12 -4'+c+'L30 0V30H-30Z')+half('cap','M-30 -4L-12 -4'+c+'L30 0V-30H-30Z')+'<path class="sk-crack" d="'+CRACK+'" fill="none" stroke="#000" stroke-width="3"/></g></g>';
+}
+/* `born`: how many chicks this nest showed a moment ago, or a list of tasks that were not done then. Those that are new hatch */
+function nest(list,st,on,born){
+ var few=list.length<=EGGS,seen=0;
  list=eggs(list,st);
  var n=list.length,gap=Math.min(35,128/Math.max(1,n)),e='';
  list.forEach(function(t,i){
   var s=st[t.id],x=90+(i-(n-1)/2)*gap,y=42+Math.abs(i-(n-1)/2)*4,g;
   if(s==='done')g='<path d="M-3 -20L-6 -29L0 -25L5 -30L4 -20" fill="#fff" stroke="#000" stroke-width="3"/><circle cy="-8" r="14" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="-5" cy="-10" r="2.200"/><circle cx="5" cy="-10" r="2.200"/><path d="M-4 -5Q0 -8 4 -5L0 0Z"/><path d="M-15 0L-9 5L-4 0L1 5L6 0L11 5L15 0C15 12 9 18 0 18C-9 18 -15 12 -15 0Z" fill="#fff" stroke="#000" stroke-width="3"/>';
   else g='<path d="'+EGG+'" fill="'+(s==='future'?'#000':'#fff')+'" stroke="'+(s==='future'?'var(--smoke)':'#000')+'" stroke-width="3"'+(s==='future'?' stroke-dasharray="6 5"':'')+'/>'+(s==='doing'||s==='stuck'||t.done?'<path d="'+CRACK+'" fill="none" stroke="#000" stroke-width="3"/>':'');
-  e+='<g transform="translate('+x+' '+y+') rotate('+(i-(n-1)/2)*5+')">'+(s==='future'?'':'<g stroke="#fff" stroke-width="8" fill="#fff"><path d="'+EGG+'"/>'+(s==='done'?'<circle cy="-8" r="14"/>':'')+'</g>')+g+'</g>'});
+  /* with more than five tasks an egg stands for a share of the work, so there the last chick is the new one */
+  var fresh=born&&s==='done'&&(few?born.ids[t.id]:++seen>born.chicks);
+  var halo=function(d){return '<g stroke="#fff" stroke-width="8" fill="#fff">'+d+'</g>'},egg='<path d="'+EGG+'"/>',head='<circle cy="-8" r="14"/>';
+  e+='<g transform="translate('+x+' '+y+') rotate('+(i-(n-1)/2)*5+')">'+(fresh?halo(egg)+hatching(halo(head)+g,born.ids[t.id]==='doing'||born.ids[t.id]==='stuck'):(s==='future'?'':halo(egg+(s==='done'?head:'')))+g)+'</g>'});
  var ink=on?'#000':'#fff',fill=on?'#fff':'#000',bowl='M6 61Q90 79 174 61Q177 96 156 113Q146 121 124 121H56Q34 121 24 113Q3 96 6 61Z',tw='M-3 66L26 58M4 76L-6 84M10 58L2 50M183 66L154 58M176 76L186 84M170 58L178 50M14 98L3 107M166 98L177 107M40 119L30 127M140 119L150 127M66 121L60 128M112 121L120 128';
  return '<svg viewBox="-8 0 196 132" width="196" height="132" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+e+
  '<g fill="none"><path d="'+tw+'" stroke="#000" stroke-width="11"/><path d="'+bowl+'" stroke="#000" stroke-width="12"/><path d="'+tw+'" stroke="#fff" stroke-width="4"/></g><path d="'+bowl+'" fill="'+fill+'" stroke="#fff" stroke-width="4"/>'+
@@ -547,7 +559,7 @@ function twig(M,t,x,y){
 }
 /* opt.save is a name to save under in this browser. Without it nothing is kept */
 function mount(el,project,opt){
- var p,key=opt&&opt.save?'nextlings:'+opt.save:'',resetting=false,sel=null,filter='all',open=null,note='',view={k:1,x:0,y:0},fitted=true,n=0,uid=++gid,fresh={},news=false,was=null,walk=null,page='',from='',hint=false,paged=null,drafts={},shown='',adding=false,where='here',roots=[],M,probe,total,marks,tree,last,cur=0;
+ var p,key=opt&&opt.save?'nextlings:'+opt.save:'',resetting=false,sel=null,filter='all',open=null,note='',view={k:1,x:0,y:0},fitted=true,n=0,uid=++gid,fresh={},news=false,was=null,walk=null,page='',from='',hint=false,paged=null,before=null,stood=null,waiting=false,drafts={},shown='',adding=false,where='here',roots=[],M,probe,total,marks,tree,last,cur=0;
  function read(){try{var d=JSON.parse(localStorage.getItem(key));return d&&d.v===1?d:null}catch(e){return null}}
  function sx(i){return M.x[i]}
  function pos(t){return M.place[t.id]}
@@ -584,6 +596,11 @@ function mount(el,project,opt){
   /* a result counts as seen once its proof or full message was open, or the task itself if there is no proof */
   var o0=open&&task(open);if(o0&&o0.done&&(page==='proof'||page==='full'||!(o0.proof&&(o0.proof.checks||[]).length)))o0.viewed=true;
   var st=statuses(p),core=p.tasks.filter(function(t){return !t.side}),changed=newsList(p,st,fresh),up=next(p,st);
+  /* what was finished since the last time the map was drawn. Those eggs hatch. In a window that nobody sees they wait until it is back */
+  var born=before&&!document.hidden?{ids:{},nests:before.nests}:null,any=false;
+  if(born)p.tasks.forEach(function(t){if(before.st[t.id]&&before.st[t.id]!=='done'&&st[t.id]==='done'){born.ids[t.id]=before.st[t.id];any=true}});
+  waiting=!!before&&document.hidden;
+  if(!waiting)before={st:st,nests:p.stops.map(function(q,i){return chicks(core.filter(function(t){return t.stop===i}),st)})};
   if(news==='close'?!up.close.length:news===true?!changed.length:news==='files'?!M.sheets.length:news&&!file())news=false;
   var card=nextHTML(p,up);if(card!==shown){shown=card;$('.sk-next-in').innerHTML=card;$('.sk-next .sk-sr').textContent=(up.now?'Next: ':'')+$('.sk-next h2').textContent}
   el.querySelector('.sk-app').classList.toggle('is-open',!!(open||news||resetting));el.querySelector('.sk-app').classList.toggle('is-adding',adding);
@@ -636,12 +653,19 @@ function mount(el,project,opt){
   s+=tracks;
   var h='<svg class="sk-lines" width="'+M.w+'" height="'+M.bot+'" aria-hidden="true">'+s+'</svg>';
   p.stops.forEach(function(q,i){var c=core.filter(function(t){return t.stop===i});
-   h+='<div class="sk-stop '+(i<=cur?'on':'')+'" style="left:'+sx(i)+'px;top:'+q.y+'px">'+nest(c,st,i<=cur)+nestName(q,c,M.roomy)+'</div>'});
+   h+='<div class="sk-stop '+(i<=cur?'on':'')+'" style="left:'+sx(i)+'px;top:'+q.y+'px">'+nest(c,st,i<=cur,any&&{ids:born.ids,chicks:born.nests[i]})+nestName(q,c,M.roomy)+'</div>'});
   M.sheets.forEach(function(f){var a=f.file,on=a?news==='file:'+a.id:news==='files',dull=news?!on:open?(a?(a.used||[]).indexOf(open)<0:true):filter!=='all'||sel;
    h+='<button type="button" class="sk-file'+(on?' is-open':'')+'" data-file="'+(a?esc(a.id):'')+'" style="left:'+f.x+'px;top:'+f.y+'px'+(dull?';filter:brightness(.3)':'')+'">'+sheetIcon(38)+'<span><span class="t">'+(a?esc(a.name):(p.context.length-FILES+1)+' more')+'</span><span class="s">'+(a?esc(a.kind||'File'):'Show all')+'</span></span></button>'});
-  p.tasks.forEach(function(t){var q=pos(t);h+=taskHTML(t,st[t.id],'style="left:'+q.x+'px;top:'+q.y+'px'+(lit(t)?'':';filter:brightness(.3)')+'"',changed.indexOf(t)>-1&&(fresh[t.id]?'changed':'new')).replace('class="sk-task','class="'+(open===t.id?'is-open ':'')+'sk-task')});
+  p.tasks.forEach(function(t){var q=pos(t);h+=taskHTML(t,st[t.id],'style="left:'+q.x+'px;top:'+q.y+'px'+(lit(t)?'':';filter:brightness(.3)')+'"',changed.indexOf(t)>-1&&(fresh[t.id]?'changed':'new')).replace('class="sk-task','class="'+(open===t.id?'is-open ':'')+(any&&born.ids[t.id]?'is-born ':'')+'sk-task')});
   h+='<div class="sk-walker" style="left:'+w.x+'px;top:'+(w.y-thick(w.x,end.x))+'px">'+sticker('chief',72)+LEGS+'</div><div class="sk-here" style="left:'+w.x+'px;top:'+w.y+'px">'+(cur===p.stops.length?'We made it':'You are here')+'</div>';
   world.innerHTML=h;signs();draw();place();
+  /* when the work moves on, Chief walks there */
+  var from=stood,feet=$('.sk-walker');stood={x:w.x,y:w.y};
+  if(any&&from&&from.x!==stood.x&&feet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   var go=[],steps=Math.max(4,Math.round(Math.abs(stood.x-from.x)/34));
+   for(var f=0;f<=steps;f++){var fx=from.x+(stood.x-from.x)*f/steps,fy=from.y+(stood.y-from.y)*f/steps;go.push({transform:'translate('+(fx-stood.x).toFixed(1)+'px,'+(fy-stood.y-(f%2?6:0)).toFixed(1)+'px) rotate('+(f===steps?0:f%2?-5:5)+'deg)'})}
+   feet.animate(go,{duration:Math.min(2600,steps*150),delay:1500,fill:'backwards'});
+  }
  }
  /* a name on two lines leaves empty room beside it: make the sign as wide as its longest line */
  function signs(){
@@ -691,7 +715,8 @@ function mount(el,project,opt){
  /* the zoom at which the whole map fits */
  function whole(){return Math.min(1.25,vp.clientWidth/M.w,vp.clientHeight/(M.bot-M.top))}
  /* too small to read when all of it is shown: then the map opens around the next thing to do */
- function big(){return vp.clientWidth<820||whole()<.42}
+ function low(){return M.roomy?.6:.42}
+ function big(){return vp.clientWidth<820||whole()<low()}
  function centre(q,w,h){view.x=w/2-(q.x+NW/2)*view.k;view.y=h/2-(q.y+NH/2)*view.k;fitted=false}
  /* on a phone or in a low window the bubble lies over the screen. Then the map uses the part that is left */
  function sheet(b){return getComputedStyle(b).position==='fixed'}
@@ -809,7 +834,7 @@ function mount(el,project,opt){
   else if(b.dataset.act){page='';if(was)was=null;back='[data-task="'+open+'"]';t=p.tasks.filter(function(x){return x.id===open})[0];var act=b.dataset.act;if(act==='toggle'){t.done=t.mine=!t.done;t.viewed=t.checked=t.closed=false}else if(act==='ok')t.checked=t.viewed=true;else if(act==='yes'||act==='later')t.ask.answer=act;else if(act==='own'){t.ask.answer=act;t.ask.idea=drafts[open]}else if(act==='fix'||act==='again')t.stuck.answer=act;else if(act==='undo')delete (t.stuck&&t.stuck.answer?t.stuck:t.ask).answer;var go=act==='yes'||act==='own'||act==='fix'||act==='again';if(go&&t.chat){page='send';back='.sk-read'}else if(go||act==='undo')back=go?'.sk-bubble [data-act=close]':'.sk-bubble button';else open=null;sel=null}
   else if(b.dataset.z){if(b.dataset.z==='fit'){where=away()?'here':'all';fit()}else zoom(b.dataset.z==='in'?1.2:1/1.2,vp.clientWidth/2,vp.clientHeight/2);return}
   else return;
-  render();if(show){if(view.k<.42){view.k=near();centre(spot(),vp.clientWidth,vp.clientHeight)}reveal()}else if(look){var sn=statuses(p);bring(p.tasks.filter(function(t){return match(t,filter,sn)&&(!sel||t.by===sel)}))}save();
+  render();if(show){if(view.k<low()){view.k=near();centre(spot(),vp.clientWidth,vp.clientHeight)}reveal()}else if(look){var sn=statuses(p);bring(p.tasks.filter(function(t){return match(t,filter,sn)&&(!sel||t.by===sel)}))}save();
   /* your answer is ready to paste right away. If the browser refuses, the button is still there */
   if(page==='send'&&b.dataset.act&&open){var hintAt=$('.sk-bubble .sk-hint');if(hintAt)copy(replyText(task(open)),hintAt,task(open).chat,true)}
   var f=back&&([].slice.call(el.querySelectorAll(back)).filter(function(x){return x.offsetParent})[0]||$('.sk-bubble button'));if(f)f.focus({preventScroll:true});
@@ -822,6 +847,8 @@ function mount(el,project,opt){
  /* Enter goes on to the next step, Shift and Enter makes a new line */
  el.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!e.repeat&&e.target.closest('.sk-idea')){e.preventDefault();$('.sk-bubble [data-page=check]').click()}});
  function copy(txt,out,chat,quiet){
+  /* a replay presses the same buttons, but leaves the clipboard of the visitor alone */
+  if(opt&&opt.replay){out.textContent='Copied. Now paste it in your chat “'+chat+'”.';return}
   var ok=function(){out.textContent=chat?'Copied. Now paste it in your chat “'+chat+'”.':'Copied. Paste it into the AI you use.'},old=function(){
    var a=document.createElement('textarea'),had=document.activeElement,done=false;a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
    try{done=document.execCommand('copy')}catch(e){}
@@ -877,11 +904,12 @@ function mount(el,project,opt){
  if(key){
   /* the last visit ends when the page is hidden or closed */
   window.addEventListener('pagehide',save);
-  document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)save();else if(waiting&&!open&&!news)render()});
   window.addEventListener('storage',function(e){if(e.key===key||e.key===null)adopt()});
  }
  if(window.ResizeObserver)new ResizeObserver(function(){if(fitted)fit();else place()}).observe(vp);
- return {update:update};
+ /* stay: keep looking at this part of the map, also when what comes next is somewhere else */
+ return {update:update,stay:function(){fitted=false}};
 }
 var part=function(fn){return function(el){el.classList.add('sk');fn.apply(null,arguments)}};
 window.Nextlings={logo:LOGO,shapes:{egg:EGG,crack:CRACK,foot:FOOT},sample:SAMPLE,statuses:statuses,changes:changes,next:next,

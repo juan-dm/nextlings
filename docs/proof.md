@@ -37,7 +37,7 @@ Claude Code invoked the `aws-amplify` skill with this request:
 > Deploy a one-line static test page to the preview environment on the free Basic plan. No backend, no paid features.
 
 From the skill's `references/getting-started.md`, a plain HTML site goes in `public/` and is deployed with
-`aws amplifygen3 deploy --prebuilt public`. The test page is `public/index.html`.
+`aws amplifygen3 deploy --prebuilt public`. The test page was one line of HTML, `public/index.html`. It has done its job and is no longer in this code.
 
 ## 3. Deployed (2026-12-25)
 

@@ -1,5 +1,5 @@
 /* The real map of the project that made Nextlings, as it was on 29 December 2026. It is a copy: private details, plans and quotes
-   from the chats were taken out by hand, and it does not change by itself. The map is a comment, so nothing in it runs */
+   from the chats were taken out by hand, and it does not change by itself. The map is a comment, and only its text is used */
 (function(f){
  var v=String(f),text=v.slice(v.indexOf('/*')+2,v.lastIndexOf('*/'));
  window.NextlingsView(document.getElementById('own'),[{letter:'A',folder:'Nextlings',text:text}],{tag:'Real map',home:'index.html',

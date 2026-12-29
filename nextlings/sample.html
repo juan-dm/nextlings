@@ -1,7 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>Nextlings: the sample</title>
+<meta name="description" content="Try the map on a made-up project: see what is done, what is stuck, what needs you, and the one thing to do next. It runs in your browser, with no account.">
+<meta name="theme-color" content="#000000"><meta property="og:title" content="Nextlings: try the sample"><meta property="og:type" content="website">
+<meta property="og:image" content="https://nextlings.amplify.app/cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Build with AI without losing the thread. A tree branch with nests, where each task shows if it is done, stuck or needs you"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design-system/tokens.css"><link rel="stylesheet" href="design-system/components/bundle.css">
 <style>html,body{margin:0;height:100%;background:var(--ink)}#app{height:100vh;height:100dvh}</style></head>
-<body><div id="app"></div><script src="design-system/components/bundle.js"></script>
-<script>Nextlings.Workspace(document.getElementById('app'),null,{save:'swimspot',home:'index.html'})</script></body></html>
+<body><div id="app"></div>
+<noscript><div class="sk" style="padding:24px;max-width:46em;font-size:17px;line-height:25px"><h1>Nextlings: the sample</h1>
+<p>This page shows a made-up project, Swimspot, as a tree branch. It needs JavaScript to draw it. This is what you would see:</p>
+<p>The branch starts at the roots with what the person gave. Each nest on it is a step: Plan, Design, Build, Test and Launch. Each task hangs on the branch with its status: done, working on it, stuck, needs you, to complete, or future. An egg in the nest hatches when a task is done.</p>
+<p>At the top is Next. It names the one thing to do now, and says why. First comes work that has stopped until you answer, and the answer that frees the most work goes first. Then finished work that you have to check. Then the rest, which can wait. These are fixed rules in the code, not an AI.</p>
+<p>You can answer a question with yes, with your own idea, or later. You can ask for an explanation, see what was checked and what was not, and see which chats are safe to close.</p>
+<p><a href="index.html">What Nextlings is</a>, <a href="your-map.html">map your own project</a>, <a href="https://github.com/juan-dm/nextlings">the code</a></p></div></noscript>
+<script src="design-system/components/bundle.js"></script>
+<script>Nextlings.Workspace(document.getElementById('app'),null,{save:'swimspot',home:'index.html',chats:{text:'This project is made up.',label:'Map your own project',go:function(){location.href='your-map.html'}}})</script></body></html>

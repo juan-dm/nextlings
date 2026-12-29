@@ -6,11 +6,14 @@ For people who build with AI and aren't programmers. Your AI updates one living 
 
 - **Website:** <https://nextlings.amplify.app>
 - **Sample:** <https://nextlings.amplify.app/sample.html>
+- **A real run, played again:** <https://nextlings.amplify.app/run.html>
 - **The real map of how Nextlings was made:** <https://nextlings.amplify.app/our-map.html>
 
 Made for the AWS Amplify Your Ideas Competition.
 
-![The sample: a project as a tree branch with five nests, and the one thing to do next at the top](docs/pictures/sample.png)
+![A question on the map gets an answer, the AI works, and the map changes by itself: an egg hatches and Chief walks on](docs/pictures/run.gif)
+
+*From a real recording: one answer, 37 seconds of work by an AI, played faster.*
 
 ## The problem
 
@@ -24,23 +27,44 @@ One project becomes many AI chats. One waits for an answer, one is stuck, one sa
 
 ![You answer your AI in the chat, your AI updates one text file, and Nextlings draws the map from it](docs/pictures/how-it-works.png)
 
-There is no AI inside Nextlings, no account and nothing to install. The page reads the file as text and never runs anything in it.
+There is no AI inside Nextlings, no account and nothing to install. The map is plain text inside a comment, and the page only uses that text. The browser loads the file like a small script, so trust it as much as you trust the AI that writes in your folder.
+
+The page in your folder is only a few lines. It loads the app from the website each time you open it, so a fix reaches every map, while the map itself stays on your computer.
 
 "Next" puts the work in a fixed order: first the work that has stopped until you answer, then finished work you have to check, then the rest. If nothing needs you and no work is running, it names the task to start with: the one most other tasks wait for.
 
+## What testers say, and what I measured
+
+- Five people who build with AI tried it on five projects. All five said the map makes it easier to keep track, that it saved them time, and that they will keep using it.
+- First small timing, four people: reading and answering the next step took 54.5 seconds on average in a normal chat and 18.8 seconds with Nextlings. Some used a chat and others used Nextlings, so it is only a first sign.
+- One message to your AI gives a first map. Three test runs with two AI tools took 47, 55 and 88 seconds.
+- "Next" picked the right task in 10 of 10 situations that were agreed before the code was written.
+- A stranger can't list, change or delete shared maps: 16 of 16 checks on the real database. Sharing, from the button to the deleted link: 42 of 42 steps on the real website, in Chrome.
+- The map works in Chrome, Firefox and Safari's engine, and on one real phone.
+
 ## What works today
+
+![The sample: a project as a tree branch with five nests, and the one thing to do next at the top](docs/pictures/sample.png)
 
 - **The sample:** the map, "Next", answering questions, proof of finished work, and saving in your browser. The project in it is made up, and no AI is connected.
 - **Your own map:** it follows your project folder by itself. For a chat without a folder, you can paste its answer. Every project gets its own map and its own link.
 - **Share this map:** saves a copy in the database on AWS Amplify and gives you a link. Others can look, not change it. You can delete it, and the link stops working after 90 days.
 - It also works for a trip, a book or an event.
 
+## What runs on AWS Amplify
+
+- **The website and the app.** Plain files, put online with `publish.sh`: first on a test address, then on the real one. The page in your project folder loads the app from there.
+- **The database behind "Share this map".** Postgres with row level security. Visitors have no rights to the table. The only way in is three functions: save one map, open one map, delete one map. The browser keeps the delete key, and the database stores only a hash of it.
+- **Limits against misuse.** 120 KB for a map, 100 new maps an hour, 2,000 in total. Links stop working after 90 days.
+
+How it was set up, step by step: [docs/proof.md](docs/proof.md).
+
 ## What doesn't work yet
 
 - You still paste your answers into the chat yourself. A desktop app that brings them there is planned.
 - The map is only as true as your AI keeps it.
-- User testing has only just started: one short round, five people who build with AI, five projects. All five said the map makes it easier to keep track, and that they will keep using it. They found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed. All five say it saved them time. In a first small timing with four people, reading and answering the next step took 54.5 seconds on average in a normal chat and 18.8 seconds with Nextlings.
-- The website was tried on only one real phone, where it works. Not tried yet: Firefox, and a project that runs for many weeks.
+- User testing has only just started. The first round found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed.
+- Not tried yet: more than one real phone, and a project that runs for many weeks.
 
 ## Run it yourself
 
@@ -52,7 +76,17 @@ To run the tests, you only need Node.js 22 or newer:
 node --test tests/*.test.mjs
 ```
 
-They check the rules behind "Next", how a map is read, and what is left out when you share one. They don't open the pages in a browser and don't test the online database.
+They check the rules behind "Next", how a map is read, and what is left out when you share one. GitHub runs them after every change.
+
+Three more checks use the real website, or your own copy if you add its address. The last one needs Chrome:
+
+```
+node tests/online/awake.mjs
+node tests/online/strangers.mjs
+node tests/online/sharing.mjs
+```
+
+The first one only looks: it opens the pages and one shared test map. GitHub runs it once a day, which also keeps the free database switched on. The second tries what a stranger could try with the database (16 checks). The third shares a map, opens it like somebody else, and deletes it (42 steps).
 
 To put your own copy on AWS Amplify, you need an AWS account and the AWS CLI:
 
@@ -68,12 +102,12 @@ On the free plan, Amplify switches a database off after 7 days without any use. 
 
 - `nextlings/`: the website, the sample and the design system. Start with `nextlings/HANDOFF.md`.
 - `nextlings/reader.js`: the message for your AI, and the code that reads its map.
-- `tests/`: automatic checks of the rules and the reader.
+- `tests/`: automatic checks of the rules and the reader. `tests/online/` checks the real website and its database.
+- `.github/workflows/`: runs the tests after every change, and opens the website once a day.
 - `migrations/`: the Postgres database for shared maps, and its rules.
 - `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that publishes the website.
-- `public/`: the first small test page for AWS Amplify.
 - `docs/proof.md`: how the AWS Amplify skill was installed and used.
-- `docs/pictures/`: the two pictures on this page.
+- `docs/pictures/`: the pictures on this page.
 
 ## Licence
 

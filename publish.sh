@@ -19,7 +19,7 @@ else
     case "$db $key $site" in https://*\ eyJ*\ https://*) ;; *) echo "No database address for $env, so nothing was published. The first time: ./publish.sh $env first" >&2; exit 1;; esac
   fi
 fi
-for f in index.html sample.html your-map.html favicon.svg home.css home.js motion.js your-map.css your-map.js reader.js live.js our-map.html our-map.js view.js \
+for f in index.html sample.html your-map.html run.html our-map.html 404.html favicon.svg cover.png home.css home.js motion.js your-map.css your-map.js reader.js live.js our-map.js view.js run.css run.js \
  design-system/tokens.css design-system/fonts design-system/components/bundle.css design-system/components/bundle.js; do
   mkdir -p "$out/$(dirname "$f")"; cp -R "$f" "$out/$(dirname "$f")/"
 done
@@ -28,7 +28,9 @@ if [ -n "$db" ]; then
   sed "s|BACKEND|$db|" share.html > "$out/share.html"
   printf 'window.NextlingsShare={"url":"%s","key":"%s"};\n' "$db" "$key" > "$out/share-config.js"
 fi
-sed "s|^\( *var SHARE=\)'[^']*';|\1'${db:+$site/share.html}';|" reader.js > "$out/reader.js"
+# the address of the share page goes into the reader. If that place is not found, nothing may be published: the share button would be gone
+sed "s|^\( *var SHARE *= *\)['\"][^'\"]*['\"];|\1\"${db:+$site/share.html}\";|" reader.js > "$out/reader.js"
+grep -q "^ *var SHARE *= *\"${db:+$site/share.html}\";" "$out/reader.js" || { echo "The place for the share address in reader.js was not found, so nothing was published." >&2; exit 1; }
 # the same fonts, but inside a stylesheet (see live.js)
 grep '^@font-face' design-system/tokens.css | while IFS= read -r line; do
   file=$(printf %s "$line" | sed 's/.*url("\([^"]*\)").*/\1/')

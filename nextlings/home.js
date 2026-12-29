@@ -10,10 +10,10 @@
  N.Workspace($('#map'));
 
  /* the order: answer what comes first, ask the app again, until nothing is left */
- var p=JSON.parse(JSON.stringify(S)),steps=[],n;
+ var p=JSON.parse(JSON.stringify(S)),steps=[],n,CHECK='Done, check it';
  while((n=N.next(p)).now&&steps.length<9){
   var t=n.now.task,text=N.nextText(p,n.now),st=N.statuses(p)[t.id];
-  steps.push({id:t.id,ask:!!t.ask&&!t.ask.answer,by:t.by,title:text.title,why:text.why,tag:{stuck:'Stuck',needs:'Needs you'}[st]||'Done',say:t.stuck?t.stuck.why:t.ask?t.ask.q:t.say});
+  steps.push({id:t.id,ask:!!t.ask&&!t.ask.answer,by:t.by,title:text.title,why:text.why,tag:{stuck:'Stuck',needs:'Needs you'}[st]||CHECK,say:t.stuck?t.stuck.why:t.ask?t.ask.q:t.say});
   if(t.stuck&&!t.stuck.answer)t.stuck.answer='fix';else if(t.ask&&!t.ask.answer)t.ask.answer='yes';else t.checked=t.viewed=true;
  }
  var free=n.close.length,q=steps.filter(function(s){return s.ask})[0];
@@ -49,7 +49,7 @@
    if(e.className.replace(' call','')!==c)e.className=c;
    e.style.width=mid(w[0],z.W).toFixed(1)+'px';e.style.height=mid(w[1],to[i][1]).toFixed(1)+'px';e.style.zIndex=o?9:k>.9?1:M[3];
    e.style.transform='translate('+mid((z.W-w[0])*M[0],0).toFixed(1)+'px,'+mid((z.H-w[1]-14)*M[1],to[i][0]).toFixed(1)+'px) rotate('+mid(M[2],0).toFixed(2)+'deg)';
-   var tag=i<at&&i<n?(chats[i].tag==='Done'?'Checked':'Answered'):chats[i].tag,t=e.querySelector('.sk-tag');if(t.textContent!==tag)t.textContent=tag;
+   var tag=i<at&&i<n?(chats[i].tag===CHECK?'Checked':'Answered'):chats[i].tag,t=e.querySelector('.sk-tag');if(t.textContent!==tag)t.textContent=tag;
   });
   var key=at<0?(mix<.55?'mess':'line'):Math.min(at,n);if(key!==said){said=key;tell(key)}
  }

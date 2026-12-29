@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Nextlings: a real run</title>
+<meta name="description" content="Watch one answer go to an AI, and the map change by itself while the AI works. From a real recording, sped up.">
+<meta name="theme-color" content="#000000"><meta property="og:title" content="Nextlings: a real run"><meta property="og:type" content="website">
+<meta property="og:image" content="https://nextlings.amplify.app/cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Build with AI without losing the thread. A tree branch with nests, where each task shows if it is done, stuck or needs you"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-system/tokens.css"><link rel="stylesheet" href="design-system/components/bundle.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="run.css"></head>
+<body class="sk">
+<header class="top"><a class="brand" href="index.html"><span data-logo></span>Nextlings</a><a class="go" href="your-map.html">Map your own project</a></header>
+<main class="run-in">
+ <section class="side">
+  <h1>A real run</h1>
+  <p class="what">Recorded on 27 December, on a copy of this project’s own map. The AI got one answer and worked for 37 seconds. Here it plays faster.</p>
+  <div class="bar"><button type="button" class="go" id="go">Play</button><span id="clock"></span></div>
+  <div class="talk-in"><h2>The chat</h2><div id="chat" tabindex="0" role="log" aria-label="The chat, shortened"></div></div>
+  <div id="end" hidden><p><b>One answer, and the map changed by itself.</b> The AI wrote two short changes in a text file. Nextlings drew the rest.</p><div class="gos"><a class="go" href="your-map.html">Map your own project</a><button type="button" class="go ink" id="again">Play again</button></div></div>
+ </section>
+ <section class="stage" aria-label="The map while the AI works"><div id="map" inert></div><div class="hand" id="hand" aria-hidden="true"><svg viewBox="0 0 24 28" width="30" height="35"><path d="M3 2V22L8.500 17L12 25.500L16 23.800L12.500 15.500H20Z" fill="#fff" stroke="#000" stroke-width="2.500" stroke-linejoin="round"/></svg></div></section>
+</main>
+<noscript><div style="padding:24px;max-width:46em"><p>This page needs JavaScript to play. This is what happened in the recording of 27 December 2026, with a real AI on a copy of this project’s map:</p>
+<ol><li>The map says: answer Designer, “Make the map look calmer”. The question is “Is the calmer look of the map right?”</li><li>The person presses “Yes, keep it”, copies the answer and pastes it in the chat.</li><li>After 8 seconds the AI writes in the map file that it is working on it. The map changes by itself.</li><li>It checks the map in five window sizes and looks at the five pictures.</li><li>After 31 seconds it writes in the map file that the task is done, with what was checked and what was not. The egg hatches, and the map names what comes next.</li><li>The AI says: “The calmer look passed in all five sizes, but no real phone was tried.”</li></ol></div></noscript>
+<script src="design-system/components/bundle.js"></script><script src="reader.js"></script><script src="run.js"></script></body></html>

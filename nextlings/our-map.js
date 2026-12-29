@@ -18,7 +18,7 @@ STAGE: Plan
 STATUS: done
 KIND: plan
 NOTE: The name is Nextlings, and the map with "Next" leads.
-DETAILS: You chose one living map that shows what is done, what is happening and what comes next. The website and the sample come first, the Mac app later.
+DETAILS: You chose one living map that shows what is done, what is happening and what comes next. The website and the sample come first, the desktop app later.
 
 TASK 2: Build the sample
 CHAT: Design the chicks
@@ -120,7 +120,7 @@ AFTER: 12, 13
 NOTE: Submit before 16 January 2027.
 DETAILS: The article links to the site, the code and the video.
 
-TASK 15: Build the Mac app
+TASK 15: Build the desktop app
 STAGE: Build
 STATUS: later
 KIND: code

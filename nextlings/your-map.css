@@ -1,57 +1,308 @@
 /* Your own map: the page to copy and paste. Colours, letters and lines come from design-system/tokens.css */
-body.is-map,body.is-map #page,.own{margin:0;height:100vh;height:100dvh;overflow:hidden}
-.mk{padding-block:26px 36px}
-.sk .mk h1{font-size:clamp(46px,6vw,84px);line-height:.92}
-.sk .mk .intro{margin-top:12px;font-size:19px;line-height:27px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:22px}
-.card{display:flex;flex-direction:column;min-width:0;padding:22px 24px 24px;background:var(--paper);color:var(--ink);border-radius:var(--radius-md);box-shadow:5px 6px 0 var(--smoke)}
-.sk .card :focus-visible{outline-color:var(--ink)}
-.card header{display:flex;gap:14px;align-items:center}
-.card header i{flex:none;width:38px;height:46px;border:var(--line) solid var(--ink);border-radius:50%/62% 62% 38% 38%;font:400 27px/46px var(--font-display);text-align:center;background:var(--ink);color:var(--paper)}
-.sk .card h2{font-size:34px;line-height:34px}
-.sk .card>p{margin:10px 0 14px;font-size:16px;line-height:22px}
-.box{box-sizing:border-box;width:100%;height:388px;margin:0;padding:12px 14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/19px var(--font-body);color:var(--ink);background:var(--paper);border:var(--line-thin) dashed var(--graphite);border-radius:var(--radius-sm)}
-textarea.box{border:var(--line-thin) solid var(--ink);resize:none;flex:1;min-height:180px}
-textarea.box::placeholder{color:var(--graphite);opacity:1}
-.sk button.go{padding:0 16px;font:700 15px/18px var(--font-body);background:var(--paper);color:var(--ink);border:var(--line-thin) solid var(--ink);cursor:pointer}
-.sk button.go.big{padding:0 26px;font-size:19px}
-.card footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
-.sk .card .go{flex:none;background:var(--ink);color:var(--paper)}
-.sk .card .go[disabled]{background:var(--paper);color:var(--graphite);border:var(--line-thin) dashed var(--graphite);box-shadow:none;transform:none;cursor:default}
-.card small{flex:1 1 200px;font-size:14px;line-height:18px;color:var(--graphite)}
-.sk .promise{margin-top:22px;font-size:16px;line-height:23px;color:var(--ash)}
-.oops{display:flex;gap:14px;align-items:center;margin-top:14px;padding:10px 14px;border:var(--line) solid var(--ink);border-radius:var(--radius-md)}
-.oops:empty{display:none}
-.oops>span{flex:none}.oops .sk-sticker{display:block}
-.oops b{font:400 25px/25px var(--font-display)}
-.sk .oops p{margin:2px 0 0;font-size:15px;line-height:20px;overflow-wrap:anywhere}
-.oops div div{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-/* two ways to make the map */
-.ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.sk .ways button{min-height:44px;padding:0 18px;border:var(--line-thin) solid var(--paper);border-radius:var(--radius-sm);font:700 15px/20px var(--font-body)}
-.sk .ways button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-.sk .say{list-style:disc;margin:14px 0 0;padding:0 0 0 20px;font-size:17px;line-height:25px}.say li+li{margin-top:10px}
-/* keep the copy button in sight on a laptop */
-@media(min-width:861px){.ways~.two .box{height:clamp(190px,calc(100vh - 566px),388px)}}
-/* the chats that are on the map already */
-.sk .chats{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
-.chats li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;border:var(--line) solid var(--paper);border-radius:var(--radius-md)}
-.chats li.on{background:var(--paper);color:var(--ink)}
-.chats li>div:first-child{flex:1 1 300px;min-width:0}
-.chats b{font:400 27px/28px var(--font-display);overflow-wrap:anywhere;margin-right:10px}
-.chats span{font-size:15px;line-height:20px}
-.sk .chats p{font-size:15px;line-height:20px;color:var(--ash);overflow-wrap:anywhere}
-.sk .chats .on p{color:var(--graphite)}
-.chats .acts{display:flex;flex-wrap:wrap;gap:10px}
-.sk .plainlink{min-height:44px;padding:0 4px;color:var(--ash);font:700 15px/20px var(--font-body);text-decoration:underline;text-underline-offset:3px}
-.sk .chats .on .plainlink{color:var(--graphite)}
-.end{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:8px}
-@media(max-width:860px){
- .two{grid-template-columns:minmax(0,1fr);gap:26px}
- .box{height:220px}textarea.box{flex:none;height:220px;font-size:16px;line-height:21px}
- .card{padding:18px 16px 20px}.sk .card h2{font-size:29px;line-height:29px}
- .card .go.big{width:100%}.card small{flex-basis:100%}
- .sk .mk .intro{font-size:17px;line-height:24px}
- .chats .sk-btn{min-height:44px}
+body.is-map,
+body.is-map #page,
+.own {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
-@media(max-width:360px){.sk .top button.go{padding:0 9px;font-size:14px}}
+.mk {
+  padding-block: 26px 36px;
+}
+.sk .mk h1 {
+  font-size: clamp(46px, 6vw, 84px);
+  line-height: 0.92;
+}
+.sk .mk .intro {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 27px;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 22px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 24px 24px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 5px 6px 0 var(--smoke);
+}
+.sk .card :focus-visible {
+  outline-color: var(--ink);
+}
+.card header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.card header i {
+  flex: none;
+  width: 38px;
+  height: 46px;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%/62% 62% 38% 38%;
+  font: 400 27px/46px var(--font-display);
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+.sk .card h2 {
+  font-size: 34px;
+  line-height: 34px;
+}
+.sk .card > p {
+  margin: 10px 0 14px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  height: 388px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 14px/19px var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--line-thin) dashed var(--graphite);
+  border-radius: var(--radius-sm);
+}
+textarea.box {
+  border: var(--line-thin) solid var(--ink);
+  resize: none;
+  flex: 1;
+  min-height: 180px;
+}
+textarea.box::placeholder {
+  color: var(--graphite);
+  opacity: 1;
+}
+.sk button.go {
+  padding: 0 16px;
+  font: 700 15px/18px var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--line-thin) solid var(--ink);
+  cursor: pointer;
+}
+.sk button.go.big {
+  padding: 0 26px;
+  font-size: 19px;
+}
+.card footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 18px;
+}
+.sk .card .go {
+  flex: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.sk .card .go[disabled] {
+  background: var(--paper);
+  color: var(--graphite);
+  border: var(--line-thin) dashed var(--graphite);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+.card small {
+  flex: 1 1 200px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--graphite);
+}
+.sk .promise {
+  margin-top: 22px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--ash);
+}
+.oops {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-md);
+}
+.oops:empty {
+  display: none;
+}
+.oops > span {
+  flex: none;
+}
+.oops .sk-sticker {
+  display: block;
+}
+.oops b {
+  font: 400 25px/25px var(--font-display);
+}
+.sk .oops p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.oops div div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+/* two ways to make the map */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.sk .ways button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: var(--line-thin) solid var(--paper);
+  border-radius: var(--radius-sm);
+  font: 700 15px/20px var(--font-body);
+}
+.sk .ways button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.sk .say {
+  list-style: disc;
+  margin: 14px 0 0;
+  padding: 0 0 0 20px;
+  font-size: 17px;
+  line-height: 25px;
+}
+.say li + li {
+  margin-top: 10px;
+}
+/* keep the copy button in sight on a laptop */
+@media (min-width: 861px) {
+  .ways ~ .two .box {
+    height: clamp(190px, calc(100vh - 566px), 388px);
+  }
+}
+/* the chats that are on the map already */
+.sk .chats {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.chats li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: var(--line) solid var(--paper);
+  border-radius: var(--radius-md);
+}
+.chats li.on {
+  background: var(--paper);
+  color: var(--ink);
+}
+.chats li > div:first-child {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.chats b {
+  font: 400 27px/28px var(--font-display);
+  overflow-wrap: anywhere;
+  margin-right: 10px;
+}
+.chats span {
+  font-size: 15px;
+  line-height: 20px;
+}
+.sk .chats p {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ash);
+  overflow-wrap: anywhere;
+}
+.sk .chats .on p {
+  color: var(--graphite);
+}
+.chats .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sk .plainlink {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ash);
+  font: 700 15px/20px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sk .chats .on .plainlink {
+  color: var(--graphite);
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .box {
+    height: 220px;
+  }
+  textarea.box {
+    flex: none;
+    height: 220px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+  .card {
+    padding: 18px 16px 20px;
+  }
+  .sk .card h2 {
+    font-size: 29px;
+    line-height: 29px;
+  }
+  .card .go.big {
+    width: 100%;
+  }
+  .card small {
+    flex-basis: 100%;
+  }
+  .sk .mk .intro {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .chats .sk-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .sk .top button.go {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}

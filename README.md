@@ -40,7 +40,7 @@ The page in your folder is only a few lines. It loads the app from the website e
 - One message to your AI gives a first map. Three test runs with two AI tools took 47, 55 and 88 seconds.
 - "Next" picked the right task in 10 of 10 situations that were agreed before the code was written.
 - A stranger can't list, change or delete shared maps: 16 of 16 checks on the real database. Sharing, from the button to the deleted link: 42 of 42 steps on the real website, in Chrome.
-- The map works in Chrome, Firefox and Safari's engine, and on one real phone.
+- The map works in Chrome, Firefox and Safari's engine, and the website on one real phone.
 
 ## What works today
 

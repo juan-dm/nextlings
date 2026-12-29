@@ -63,7 +63,7 @@ How it was set up, step by step: [docs/proof.md](docs/proof.md).
 
 - You still paste your answers into the chat yourself. A desktop app that brings them there is planned.
 - The map is only as true as your AI keeps it.
-- User testing has only just started. The first round found two faults (a second project landed on the first one's map, and our own example was read as real tasks). Both are fixed.
+- User testing has only just started. The first round found two faults (a second project landed on the first one's map, and my own example was read as real tasks). Both are fixed.
 - Not tried yet: more than one real phone, and a project that runs for many weeks.
 
 ## Run it yourself

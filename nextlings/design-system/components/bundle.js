@@ -3541,12 +3541,15 @@
       window.addEventListener("pagehide", save);
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) save();
-        else if (waiting && !open && !news) render();
       });
       window.addEventListener("storage", function (e) {
         if (e.key === key || e.key === null) adopt();
       });
     }
+    /* eggs that were finished while nobody looked hatch now */
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && waiting && !open && !news) render();
+    });
     if (window.ResizeObserver)
       new ResizeObserver(function () {
         if (fitted) fit();

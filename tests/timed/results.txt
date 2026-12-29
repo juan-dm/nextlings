@@ -1,0 +1,72 @@
+NEXTLINGS TEST
+Chats (Walking club app): 4 of 4 right, 113.8 seconds
+Map (Bakery website): 4 of 4 right, 56.1 seconds
+Easier: the map
+Words: It helped because of the widgets
+
+DATA {"v":2,"id":"0hchxo","from":"2026-12-29T20:03:35","to":"2026-12-29T20:06:35","number":3,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":12,"away":71,"wide":1512,"parts":[{"way":"chats","project":"Walking club app","times":[60.6,25.6,17.8,9.8],"right":[1,1,1,1],"picked":[3,1,4,2]},{"way":"map","project":"Bakery website","times":[19.6,16.9,7.7,11.9],"right":[1,1,1,1],"picked":[2,4,1,3]}],"words":"It helped because of the widgets"} END
+CODE BHJ7YC194HH4D
+
+NEXTLINGS TEST
+Chats (Bakery website): 2 of 4 right, 123.6 seconds
+Map (Walking club app): 4 of 4 right, 43.5 seconds
+Easier: the map
+Words: Map was useful
+
+DATA {"v":2,"id":"tqiuhv","from":"2026-12-29T20:43:16","to":"2026-12-29T20:46:12","number":1,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"chats","project":"Bakery website","times":[69.6,23.6,16.1,14.3],"right":[0,0,1,1],"picked":[3,1,1,3],"away":[0,0,0,0]},{"way":"map","project":"Walking club app","times":[16.1,10.6,8.7,8.1],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]}],"words":"Map was useful"} END
+CODE 1083L4K1Y0UKOY
+
+NEXTLINGS TEST
+Map (Bakery website): 4 of 4 right, 43.2 seconds
+Chats (Walking club app): 4 of 4 right, 84.3 seconds
+Easier: the map
+Words: Map was better
+
+DATA {"v":2,"id":"53gn2d","from":"2026-12-29T20:47:55","to":"2026-12-29T20:50:08","number":2,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"map","project":"Bakery website","times":[13.9,9.8,7.5,12],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]},{"way":"chats","project":"Walking club app","times":[38.5,15.5,19.4,10.9],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]}],"words":"Map was better"} END
+CODE Q3T3RO1PQLKQV
+
+NEXTLINGS TEST
+Map (Walking club app): 4 of 4 right, 51.3 seconds
+Chats (Bakery website): 4 of 4 right, 69.2 seconds
+Easier: the map
+Words: The map was better to keep track of
+
+DATA {"v":2,"id":"0pgxz7","from":"2026-12-29T20:51:01","to":"2026-12-29T20:53:10","number":4,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"map","project":"Walking club app","times":[18.3,10,13,10],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]},{"way":"chats","project":"Bakery website","times":[39.7,15,9,5.5],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]}],"words":"The map was better to keep track of"} END
+CODE PBRE7CECFS61
+
+NEXTLINGS TEST
+Chats (Bakery website): 4 of 4 right, 90.1 seconds
+Map (Walking club app): 4 of 4 right, 48.7 seconds
+Easier: the map
+Words: none
+
+DATA {"v":2,"id":"mznmsw","from":"2026-12-29T20:54:49","to":"2026-12-29T20:57:13","number":1,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"chats","project":"Bakery website","times":[51.6,15,11.8,11.7],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]},{"way":"map","project":"Walking club app","times":[13.8,15.5,9.5,9.9],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]}],"words":""} END
+CODE LRF1GJ15Z0CTE
+
+NEXTLINGS TEST
+Map (Bakery website): 4 of 4 right, 33.2 seconds
+Chats (Walking club app): 4 of 4 right, 58.3 seconds
+Easier: the map
+Words: none
+
+DATA {"v":2,"id":"gu5gh0","from":"2026-12-29T20:58:03","to":"2026-12-29T20:59:38","number":2,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"map","project":"Bakery website","times":[11.6,6.6,7,8],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]},{"way":"chats","project":"Walking club app","times":[29.8,7.6,10.9,10],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]}],"words":""} END
+CODE 17D02G18R2XEZ
+
+NEXTLINGS TEST
+Chats (Walking club app): 3 of 4 right, 113.4 seconds
+Map (Bakery website): 4 of 4 right, 59.4 seconds
+Easier: the map
+Words: none
+
+DATA {"v":2,"id":"2xjy2i","from":"2026-12-29T21:00:46","to":"2026-12-29T21:03:43","number":3,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"chats","project":"Walking club app","times":[46.4,26.9,19.2,20.9],"right":[1,0,1,1],"picked":[3,2,4,2],"away":[0,0,0,0]},{"way":"map","project":"Bakery website","times":[25.2,21.8,5.9,6.5],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]}],"words":""} END
+CODE QTAG9EAWKZWW
+
+NEXTLINGS TEST
+Map (Walking club app): 4 of 4 right, 48 seconds
+Chats (Bakery website): 4 of 4 right, 103.8 seconds
+Easier: the map
+Words: none
+
+DATA {"v":2,"id":"dixtk8","from":"2026-12-29T21:07:25","to":"2026-12-29T21:10:00","number":4,"used":"no","ai":"every week","easier":"the map","quote":"yes","left":0,"away":0,"wide":1512,"parts":[{"way":"map","project":"Walking club app","times":[19.2,11.7,8,9.1],"right":[1,1,1,1],"picked":[3,1,4,2],"away":[0,0,0,0]},{"way":"chats","project":"Bakery website","times":[38.1,22.4,22.8,20.5],"right":[1,1,1,1],"picked":[2,4,1,3],"away":[0,0,0,0]}],"words":""} END
+CODE 1TLEBZRWK4YJI
+

@@ -19,7 +19,7 @@ else
     case "$db $key $site" in https://*\ eyJ*\ https://*) ;; *) echo "No database address for $env, so nothing was published. The first time: ./publish.sh $env first" >&2; exit 1;; esac
   fi
 fi
-for f in index.html sample.html your-map.html run.html our-map.html 404.html favicon.svg cover.png home.css home.js motion.js your-map.css your-map.js reader.js live.js our-map.js view.js run.css run.js \
+for f in index.html sample.html your-map.html run.html our-map.html 404.html favicon.svg cover.png home.css home.js motion.js your-map.css your-map.js reader.js live.js our-map.js view.js run.css run.js test.html test.css test.js test-projects.js \
  design-system/tokens.css design-system/fonts design-system/components/bundle.css design-system/components/bundle.js; do
   mkdir -p "$out/$(dirname "$f")"; cp -R "$f" "$out/$(dirname "$f")/"
 done

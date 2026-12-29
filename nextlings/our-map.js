@@ -163,7 +163,7 @@ STATUS: done
 KIND: people
 AFTER: 9
 NOTE: Five people who build with AI used it on their own projects. All five say it saved them time.
-DETAILS: All five had lost track of a project before, and all five will keep using it. In a first timing with four people, answering the next step took 54.5 seconds in a chat and 18.8 with Nextlings. That is too small to be proof. Some of them want the tree to show more as a project moves along.
+DETAILS: All five had lost track of a project before, and all five will keep using it. In a timed test with eight friends, finding the next step took 94.6 seconds on average in chats and 47.9 with the map. Some of them want the tree to show more as a project moves along.
 CHECKED: Five shared maps open on the real website and show the right next step.
 NOT CHECKED: Use over several weeks, and how much time it saves.
 

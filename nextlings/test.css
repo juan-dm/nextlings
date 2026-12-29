@@ -1,0 +1,224 @@
+/* The timed test (test.html) */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+}
+body.sk {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 25px;
+}
+.card {
+  margin: auto;
+  width: min(680px, 100% - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 30px 34px 34px;
+  background: #fff;
+  color: #000;
+  border-radius: 14px;
+}
+.sk .card h1 {
+  font: 400 50px/48px var(--font-display);
+  margin-bottom: 12px;
+}
+.sk .card h2 {
+  font: 400 28px/30px var(--font-display);
+  margin: 22px 0 8px;
+}
+.sk .card p {
+  margin: 0 0 12px;
+}
+.sk .card ul {
+  list-style: disc;
+  padding-left: 22px;
+  margin: 0 0 12px;
+}
+.card :focus-visible {
+  outline-color: #000 !important;
+}
+.sk .pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 6px;
+}
+.sk .pick button,
+.sk .big {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  font: 700 16px/20px var(--font-body);
+  background: #fff;
+  color: #000;
+}
+.sk .pick button[aria-pressed="true"],
+.sk .big {
+  background: #000;
+  color: #fff;
+}
+.sk .big {
+  margin-top: 16px;
+  font-size: 18px;
+  min-height: 54px;
+}
+.sk .big[disabled] {
+  background: #fff;
+  color: #545454;
+  border-style: dashed;
+  cursor: default;
+}
+.card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  font: 400 16px/22px var(--font-body);
+  color: #000;
+  background: #fff;
+}
+#out {
+  min-height: 230px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.ask {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 10px 26px;
+  align-items: center;
+  padding: 14px 22px;
+  background: #fff;
+  color: #000;
+  border-bottom: 3px solid #000;
+}
+.ask b {
+  display: block;
+  font: 700 14px/18px var(--font-body);
+  margin-bottom: 2px;
+}
+.sk .ask p {
+  font: 700 18px/24px var(--font-body);
+}
+.sk .ask .pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.sk .ask .pick button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 15px;
+  line-height: 19px;
+}
+.sk .ask .pick button:hover {
+  background: #000;
+  color: #fff;
+}
+.work {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.work > div {
+  height: 100%;
+}
+.chats {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  height: 100%;
+  font: 400 16px/24px var(--font-ui);
+}
+.chats nav {
+  padding: 18px 12px;
+  border-right: 1px solid #333;
+  overflow: auto;
+}
+.sk .chats nav h1 {
+  display: block;
+  padding: 0 12px 10px;
+  font: 600 15px/20px var(--font-ui);
+  color: #b8b8b8;
+}
+.sk .chats nav button {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font: 500 15px/20px var(--font-ui);
+}
+.sk .chats nav button:hover {
+  background: #161616;
+}
+.sk .chats nav button[aria-pressed="true"] {
+  background: #262626;
+}
+.log {
+  overflow: auto;
+  padding: 26px 28px;
+}
+.log > div {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+  justify-content: flex-end;
+}
+.sk .log p {
+  white-space: pre-line;
+}
+.sk .log .me {
+  align-self: flex-end;
+  max-width: 76%;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #262626;
+}
+@media (max-width: 900px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chats {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+.card table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+}
+.card th,
+.card td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 2px solid #000;
+  text-align: left;
+  vertical-align: top;
+}
+.sk .card a {
+  color: #000;
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .card {
+    padding: 22px 20px 24px;
+  }
+  .card th,
+  .card td {
+    padding-right: 8px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+}

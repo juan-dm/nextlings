@@ -36,7 +36,7 @@ The page in your folder is only a few lines. It loads the app from the website e
 ## What testers say, and what I measured
 
 - Five people who build with AI tried it on five projects. All five said the map makes it easier to keep track, that it saved them time, and that they will keep using it.
-- First small timing, four people: reading and answering the next step took 54.5 seconds on average in a normal chat and 18.8 seconds with Nextlings. Some used a chat and others used Nextlings, so it is only a first sign.
+- Timed test, eight friends who had never used Nextlings: answering four questions about a project took 94.6 seconds on average in its chats and 47.9 seconds with its map. All eight were faster with the map. Right answers: 29 of 32 and 32 of 32. It is a small test, and it measures how fast you find your next step, not a whole project. [The test and all eight results](tests/timed), or [take it yourself](https://nextlings.amplify.app/test.html).
 - One message to your AI gives a first map. Three test runs with two AI tools took 47, 55 and 88 seconds.
 - "Next" picked the right task in 10 of 10 situations that were agreed before the code was written.
 - A stranger can't list, change or delete shared maps: 16 of 16 checks on the real database. Sharing, from the button to the deleted link: 42 of 42 steps on the real website, in Chrome.
@@ -102,7 +102,7 @@ On the free plan, Amplify switches a database off after 7 days without any use. 
 
 - `nextlings/`: the website, the sample and the design system. Start with `nextlings/HANDOFF.md`.
 - `nextlings/reader.js`: the message for your AI, and the code that reads its map.
-- `tests/`: automatic checks of the rules and the reader. `tests/online/` checks the real website and its database.
+- `tests/`: automatic checks of the rules and the reader. `tests/online/` checks the real website and its database. `tests/timed/` is the timed test with its results.
 - `.github/workflows/`: runs the tests after every change, and opens the website once a day.
 - `migrations/`: the Postgres database for shared maps, and its rules.
 - `amplify.jsonc` and `publish.sh`: the settings for AWS Amplify, and the script that publishes the website.

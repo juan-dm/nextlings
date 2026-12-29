@@ -23,6 +23,7 @@ How a change gets on the screen:
 - The background symbols (`GlyphGround`) are always visible in the front page's top bar. Below it they show only around the mouse pointer (`#peek`, in `home.js`). On touch screens the first screen shows them all the time
 - Until the visitor moves for the first time, the page below the first screen stands still and complete (`still` in `motion.js`). So a picture of the whole page, or a program that reads it, never sees an empty map. `#cue` (“Scroll to follow the egg”) shows until the first scroll
 - `run.html`, `run.css`, `run.js`: a real recording of 27 December, played again. The words come from the recording, the real app draws them (`replay` in the settings of `Workspace` leaves the visitor's clipboard alone), and only the waiting is shorter. The chat is drawn
+- `test.html`, `test.css`, `test.js`, `test-projects.js`: the timed test, for anyone who wants to try it. The round with eight people is in `../tests/timed/`
 - `404.html`: for a wrong address. `spa_fallback` in `../amplify.jsonc` shows it. `cover.png` is the picture when somebody shares a link
 - `our-map.html`, `our-map.js`, `view.js`: the real map of how Nextlings was made, to look at. A cleaned copy from 29 December, changed by hand: it never reads this project's own map. `view` in the settings of `Workspace` takes away everything that answers, adds or closes
 - `your-map.html`, `your-map.css`, `your-map.js`: map your own project, in two ways. Everything stays in this browser unless you share it, and the page is not allowed to connect to anything

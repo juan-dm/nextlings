@@ -63,10 +63,10 @@ STATUS: done
 KIND: code
 AFTER: 2
 NOTE: The map follows a project folder by itself.
-DETAILS: The AI keeps one text file in the project folder, and every chat there shares it. The page reads that file only as text and never runs anything in it. At first it did not open for you, because the app was in another folder. Now everything it needs is next to the map.
-CHECKED: The map opens for you, in Chrome, and in Safari's engine.
+DETAILS: The AI keeps one text file in the project folder, and every chat there shares it. The page uses only the text in that file. At first it did not open for you, because the app was in another folder. Now everything it needs is next to the map.
+CHECKED: The map opens for you, in Chrome, in Firefox and in Safari's engine.
 CHECKED: Two AI tools kept a map of 28 tasks right, also during one long turn.
-NOT CHECKED: Firefox, a real phone, and a project of many weeks.
+NOT CHECKED: A project of many weeks.
 
 TASK 7: Choose the cover picture
 CHAT: Map or checklist
@@ -88,7 +88,8 @@ DETAILS: It went to a test address first and then to the real one.
 RESULT: https://nextlings.amplify.app
 CHECKED: All 20 files online were the same as on the Mac.
 CHECKED: The front page, the sample and a map in a project folder work at the real address.
-NOT CHECKED: A real phone, and other browsers than Chrome.
+CHECKED: It also works in Firefox, in Safari's engine and on your phone.
+NOT CHECKED: Other phones than yours.
 
 TASK 12: Make the code public
 CHAT: Map or checklist
@@ -118,10 +119,12 @@ STATUS: needs me
 KIND: plan
 AFTER: 12, 13
 NOTE: The article is written. Submit before 16 January 2027.
-DETAILS: Your AI wrote it from the notes of this project. Only you know if every sentence about you is right.
-QUESTION: Is everything in the article true?
-OPTIONS: Yes, keep it | Something has to change
-WHY: You can submit once the article is right.
+DETAILS: You read it and corrected it. The article and the page with the code say the same. You post it from your own AWS profile.
+QUESTION: Is your AWS Builder Center profile ready, so the article can be posted?
+OPTIONS: Yes, it is ready | Help me set it up
+WHY: The article and the entry are posted from that profile, and only you can do it.
+CHECKED: The quotes, times and test numbers match your chats and notes.
+NOT CHECKED: How it looks on AWS Builder Center.
 
 TASK 15: Build the desktop app
 STAGE: Build
@@ -151,7 +154,7 @@ NOTE: A button gives you a link to show your map to someone else.
 DETAILS: Shared maps are kept in a Postgres database on Amplify. A visitor can only save, open or delete one map, and a link ends after 90 days. Nothing is saved online unless you press the button and say yes twice.
 RESULT: https://nextlings.amplify.app/your-map.html
 CHECKED: 42 of 42 steps in a browser on the real website, from the button to a deleted link.
-NOT CHECKED: A real phone.
+NOT CHECKED: Saving a shared map on a real phone.
 
 TASK 20: Let other people try it
 CHAT: Map or checklist
@@ -159,10 +162,10 @@ STAGE: Test
 STATUS: done
 KIND: people
 AFTER: 9
-NOTE: Five people who build with AI tried it. All five find it easier to keep track.
-DETAILS: All five had lost track of a project before, and all five will keep using it. It was a short round with projects that were only planned, so saved time was not measured.
+NOTE: Five people who build with AI used it on their own projects. All five say it saved them time.
+DETAILS: All five had lost track of a project before, and all five will keep using it. In a first timing with four people, answering the next step took 54.5 seconds in a chat and 18.8 with Nextlings. That is too small to be proof. Some of them want the tree to show more as a project moves along.
 CHECKED: Five shared maps open on the real website and show the right next step.
-NOT CHECKED: Use over several days or weeks.
+NOT CHECKED: Use over several weeks, and how much time it saves.
 
 TASK 22: Show the real map online
 CHAT: Share and show the map
@@ -176,13 +179,12 @@ DETAILS: The sample is made up. This page shows the map that the AI kept while i
 TASK 24: Try the site on a real phone
 CHAT: Share and show the map
 STAGE: Test
-STATUS: needs me
+STATUS: done
 KIND: people
 AFTER: 9
-NOTE: Everything was only tested in phone size on a computer.
-DETAILS: Open the front page, the sample, the real map and a shared link on your phone.
-QUESTION: Does the website work well on your phone?
-OPTIONS: Yes, all fine | Something looks wrong
+NOTE: You opened the website on your phone and it works.
+CHECKED: The website opens and works on your phone.
+NOT CHECKED: Each page on its own, and other phones.
 
 TASK 25: Choose who Nextlings is for
 CHAT: Video
@@ -218,7 +220,7 @@ NOTE: 50 small automatic tests check the rules of the map.
 DETAILS: They check the order in "Next", how a map is read, and what is left out when you share one.
 CHECKED: All 50 pass, also in a clean copy of the code.
 CHECKED: Five mistakes made on purpose were all caught.
-NOT CHECKED: The pages in a browser and the online database are not part of these tests.
+CHECKED: Other checks open the real website in a browser and check that a stranger cannot get at shared maps.
 
 TASK 30: Fix sharing a second map
 CHAT: Map or checklist

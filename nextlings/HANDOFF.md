@@ -1,12 +1,20 @@
-# Nextlings: handoff
+# How Nextlings is built
 
-A working front-end prototype. AI helpers (chicks) sit on the left, and the project is a tree branch on the right. Plain HTML, CSS and JavaScript: no build step, no packages.
+This is the code of <https://nextlings.amplify.app>. The project is a tree branch, and the AI helpers (chicks) sit beside it. Plain HTML, CSS and JavaScript: no build step, no packages.
+
+How a change gets on the screen:
+
+1. Your AI writes in `.nextlings/map.js`, a text file in your project folder.
+2. A tiny page beside it loads `live.js` from the website. It looks at the file every 1.5 seconds.
+3. `reader.js` turns the text into a project: tasks, status, questions, proof.
+4. `bundle.js` works out what comes next (`next`), gives every task its place (`layout`) and draws the map (`mount`).
 
 ## Start here
 
-1. Open `sample.html` in a browser. That is the target: match it.
-2. Read `design-system/README.md` for the look, the four connection types and the wording rules.
-3. Read `design-system/components/Workspace/README.md` for the data format.
+1. Open `sample.html` in a browser, and press "Take me there".
+2. Open `run.html`. It plays a real recording inside the same map.
+3. Read `design-system/README.md` for the look, the four connection types and the wording rules.
+4. Read `design-system/components/Workspace/README.md` for the data format.
 
 ## Where things are
 
@@ -14,6 +22,8 @@ A working front-end prototype. AI helpers (chicks) sit on the left, and the proj
 - `motion.js`: everything that moves on the front page. The first screen stands still while the scroll puts the six chats in order and walks down them (`pile.show(mix, at)` in `home.js` draws each moment; nothing needs a click). On screens up to 1080 wide only Chief and the chats stand still. One egg follows the scroll from the title to the chicks. Remove this one file and the page stands still, with everything visible. The same happens for people who ask their computer for less motion
 - The background symbols (`GlyphGround`) are always visible in the front page's top bar. Below it they show only around the mouse pointer (`#peek`, in `home.js`). On touch screens the first screen shows them all the time
 - Until the visitor moves for the first time, the page below the first screen stands still and complete (`still` in `motion.js`). So a picture of the whole page, or a program that reads it, never sees an empty map. `#cue` (“Scroll to follow the egg”) shows until the first scroll
+- `run.html`, `run.css`, `run.js`: a real recording of 27 December, played again. The words come from the recording, the real app draws them (`replay` in the settings of `Workspace` leaves the visitor's clipboard alone), and only the waiting is shorter. The chat is drawn
+- `404.html`: for a wrong address. `spa_fallback` in `../amplify.jsonc` shows it. `cover.png` is the picture when somebody shares a link
 - `our-map.html`, `our-map.js`, `view.js`: the real map of how Nextlings was made, to look at. A cleaned copy from 29 December, changed by hand: it never reads this project's own map. `view` in the settings of `Workspace` takes away everything that answers, adds or closes
 - `your-map.html`, `your-map.css`, `your-map.js`: map your own project, in two ways. Everything stays in this browser unless you share it, and the page is not allowed to connect to anything
   - **Follow a folder.** You send your AI one message (`setup` in `reader.js`). In the project folder it saves the rules (`.nextlings/rules.md`), the map (`.nextlings/map.js`) and a tiny page (`.nextlings/map.html`), and it adds one line to its own instruction file, so every chat in that folder keeps the same map true. You open that page and keep it open. It loads `live.js`, looks at the map every 1.5 seconds and shows what changed, without losing what is open or typed. Half a file never replaces a map that works
@@ -24,7 +34,7 @@ A working front-end prototype. AI helpers (chicks) sit on the left, and the proj
   - **Paste** (for chats without a folder). You copy a message (`MESSAGE`), and paste the answer. Several chats fit on one map, also next to a folder. Another project gets a map of its own in the same browser (“Start a new map”): it has an id in the address (`?map=…`) and its own place in the storage. The first project has none, so older maps still open. A chat that was put on the wrong map can be moved to its own (“Move to its own map”, or “Split them all”), with the answers you gave. The page with your chats has a button to open each project. If our own form or example is pasted along with the answer, `lines` in `reader.js` leaves it out
   - **Nests that fit the project.** The AI writes the big steps in one line (`NESTS: Ideas | Book | Pack | Go`), 3 to 6 of them. The last one is the moment it was all for, such as the journey or the party. Software always gets Plan, Design, Build, Test and Launch, and so does a map without that line. The page takes at most eight. With several chats the folder's nests lead (else the first chat's), and a nest from another chat joins when it holds a task (`nests`, `find` and `join` in `reader.js`). On your own map the chicks describe their work in general words (`JOB` in `reader.js`), because it may not be software. If it is not, Designer is called Artist and Builder is called Maker (`NAME`). The sample keeps the software words
 - `reader.js`: both messages, reading the map (`read`), and putting chats together (`project`). In the file, each task has its own `CHAT` line. The message for a next pasted chat lists the tasks on the map, so that AI can write `SAME AS: A2` for the same piece of work. When chats do not agree, the newest one counts, but it never hides something that needs the person (`pick`)
-- `sample.html`: the full screen, running on sample data. `home` in its settings makes the logo a link back to the front page
+- `sample.html`: the full screen, running on sample data. `home` in its settings makes the logo a link back to the front page, and `chats` adds a line with a button
 - `big-project.html` and `phone-view.html`: only for testing. A made-up project with 80 tasks, and the sample at phone size. Keep them beside `sample.html`: some viewers block files outside a page's own folder. Leave them off the website
 - `design-system/tokens.json` and `tokens.css`: colours, type, spacing, corners, outlines
 - `design-system/components/bundle.js`: all drawings and behaviour, readable and unminified
@@ -34,7 +44,7 @@ A working front-end prototype. AI helpers (chicks) sit on the left, and the proj
 
 ## What works
 
-Showing the one thing to do next and why, with a button that takes you there, what comes after it, and which threads are safe to close. Remembering answers, ideas, added tasks and the last visit after a reload, starting over (it always says what happened, also when there was nothing to delete), asking “Are you sure?” before anything is deleted, answering a chick's question with yes, your own idea or later, asking it to explain, copying the question for another AI, seeing what changed since the last look, reading the proof and the full message, choosing a way out when a chick is stuck, changing the answer, opening tasks, marking done, reopening, unlocking the next tasks, filters, selecting a chick, adding side tasks without running out of room, removing the ones you added (it asks first), drag, two-finger scrolling, pinch zoom, projects of any size, long names, phones upright and on their side, low windows, keyboard focus, reduced motion.
+Showing the one thing to do next and why, with a button that takes you there, what comes after it, and which threads are safe to close. Remembering answers, ideas, added tasks and the last visit after a reload, starting over (it always says what happened, also when there was nothing to delete), asking “Are you sure?” before anything is deleted, answering a chick's question with yes, your own idea or later, asking it to explain, copying the question for another AI, seeing what changed since the last look, reading the proof and the full message, choosing a way out when a chick is stuck, changing the answer, opening tasks, marking done, reopening, unlocking the next tasks, filters, selecting a chick, adding side tasks without running out of room, removing the ones you added (it asks first), drag, two-finger scrolling, pinch zoom, projects of any size, long names, phones upright and on their side, low windows, keyboard focus, reduced motion. When a task is finished while you look, its egg shakes, cracks and hatches, and Chief walks on (`hatching` and `before` in `bundle.js`). In a hidden window this waits until you are back.
 
 Sharing a map (`share.html`, `share.js`, `share.css`): it is saved in the database on Amplify, whose rules are in `../migrations/`. This is the only page that may talk to a server. `../publish.sh` fills in the database address and writes `share-config.js`, so sharing does not work from the files alone. On the free plan the database is switched off after 7 days in which nobody uses it. Shared links then say they can't reach the map, until somebody runs `aws amplifygen3 backend resume --app nextlings`.
 

@@ -499,7 +499,7 @@ var LEGS='<svg class="sk-legs" width="40" height="20" viewBox="0 0 40 20" aria-h
 var NW=206,NH=80,FILES=5,FW=172,FH=58,ROWS=[-1,1,-2,2,-3,3],OFF={'-3':-445,'-2':-325,'-1':-205,'1':102,'2':222,'3':342},WIDE={'-3':-487,'-2':-351,'-1':-215,'1':126,'2':262,'3':398},NUDGE=[0,20,6,24,12],RISE=[470,442,476,446,472];
 /* Where everything goes, for any number of nests and tasks. A nest has three rows above the branch and three below.
    `at` picks a row. Tasks without one, or whose place is taken, get the next free one. When the rows are full, a new column starts:
-   it sits half a row lower or higher, so its twigs pass between the tasks of the first column, and the next nest moves over */
+   it sits half a row lower or higher, so its twigs run level between the tasks of the columns before it (see `twig`), and the next nest moves over */
 function layout(p){
  if(!p.stops||!p.stops.length)p.stops=[{name:p.name}];
  var last=p.stops.length-1,used={},cols=[],place={},xs=[],top=-20,bot=944,files=p.context||[],roots=files.length?300:80,x=116+roots;
@@ -518,18 +518,32 @@ function layout(p){
   if(!!t.side!==side||place[t.id])return;
   for(var c=0;!place[t.id];c++)ROWS.some(function(at){return take(t,at,c)});
  })});
- var gap=function(i){return DX+cols[i]*COL};
+ var gap=function(i){return DX+cols[i]*COL},HALF=roomy?68:60;
  p.stops.forEach(function(q,i){xs[i]=x;x+=gap(i)});
  p.tasks.forEach(function(t){
-  /* side tasks hang a little further out, unless a main task sits outside them */
-  var up=t.at<0?-1:1,out=t.side&&!p.tasks.some(function(u){return !u.side&&u.stop===t.stop&&u.col===t.col&&u.at*up>t.at*up}),y=p.stops[t.stop].y+off[t.at]+(out?34*up:0)+(t.col%2?(roomy?68:60)*up:0);
+  /* side tasks hang a little further out, unless a main task sits outside them, or in a later column: its twig needs the room */
+  var up=t.at<0?-1:1,out=t.side&&!p.tasks.some(function(u){return !u.side&&u.stop===t.stop&&(u.col===t.col&&u.at*up>t.at*up||u.col>t.col)}),y=p.stops[t.stop].y+off[t.at]+(out?34*up:0)+(t.col%2?HALF*up:0);
   place[t.id]={x:xs[t.stop]+34+NUDGE[(t.at+5)%5]+(t.side?26:0)+t.col*COL,y:y};
   top=Math.min(top,y-17);bot=Math.max(bot,y+NH+16);
  });
  /* the first few things the person gave, one per root. The rest is behind the last one */
  var few=files.length>FILES?FILES-1:files.length,n=few+(files.length>few?1:0),sheets=[];
  for(var i=0;i<n;i++)sheets.push({file:i<few?files[i]:null,x:xs[0]-404+[10,0,6,2,12][i%5],y:p.stops[0].y+(i-(n-1)/2)*78-FH/2});
- return {x:xs,place:place,free:free,top:top,bot:bot,w:xs[last]+gap(last)-2,roomy:roomy,sheets:sheets,gap:gap};
+ return {x:xs,place:place,free:free,top:top,bot:bot,w:xs[last]+gap(last)-2,roomy:roomy,sheets:sheets,gap:gap,col:COL,half:HALF};
+}
+/* The way from the branch to a main task. It bends once, up or down. For a later column it then runs level through the free lane
+   between the tasks of each column before it, and changes lane only in the open space between two columns. No line passes behind a task */
+function twig(M,t,x,y){
+ var q=M.place[t.id],ny=q.y+NH/2,up=t.at<0?-1:1,lane=function(c){return ny+((c%2?1:0)-(t.col%2?1:0))*M.half*up},
+  l=t.col?lane(1):ny,ex=t.col?x+34:q.x,o={a:[x,y],b:[x+4,y+(l-y)*.62],c:[x-14,l],e:[ex,l]};
+ o.d='M'+o.a+' C'+o.b+' '+o.c+' '+o.e;
+ for(var c=0;c<t.col;c++){
+  /* behind column c every task is past x+58+NW, and the next column starts at x+34+COL */
+  var from=lane(c+1),to=c+1<t.col?lane(c+2):ny,x0=x+c*M.col+62+NW,x1=x+34+(c+1)*M.col;
+  if(from!==to){var m=(x0+x1)/2;o.d+=' H'+x0+' C'+m+' '+from+' '+m+' '+to+' '+x1+' '+to}
+ }
+ if(t.col)o.d+=' L'+q.x+' '+ny;
+ return o;
 }
 /* opt.save is a name to save under in this browser. Without it nothing is kept */
 function mount(el,project,opt){
@@ -589,9 +603,9 @@ function mount(el,project,opt){
   /* twigs: main tasks grow from the branch, with leaves once they can be worked on */
   p.tasks.forEach(function(t){
    if(t.side)return;
-   var q=pos(t),x=sx(t.stop),y=p.stops[t.stop].y,ny=q.y+NH/2,f=st[t.id]==='future',a=[x,y],b=[x+4,y+(ny-y)*.62],c=[x-14,ny],e=[q.x,ny];
-   s+='<g class="'+(lit(t)?'':'sk-dim')+'"><path class="sk-twig'+(f?' future':'')+'" d="M'+a+' C'+b+' '+c+' '+e+'"/>';
-   if(!f)[[.6,-1],[.8,1]].slice(0,st[t.id]==='done'?2:1).forEach(function(l){var m=bez(a,b,c,e,l[0]);s+='<path class="sk-leaf'+(st[t.id]==='done'?' done':'')+'" transform="translate('+m.x+' '+m.y+') rotate('+(m.a+l[1]*48)+') scale(.9)" d="'+LEAF+'"/>'});
+   var w=twig(M,t,sx(t.stop),p.stops[t.stop].y),f=st[t.id]==='future';
+   s+='<g class="'+(lit(t)?'':'sk-dim')+'"><path class="sk-twig'+(f?' future':'')+'" d="'+w.d+'"/>';
+   if(!f)[[.6,-1],[.8,1]].slice(0,st[t.id]==='done'?2:1).forEach(function(l){var m=bez(w.a,w.b,w.c,w.e,l[0]);s+='<path class="sk-leaf'+(st[t.id]==='done'?' done':'')+'" transform="translate('+m.x+' '+m.y+') rotate('+(m.a+l[1]*48)+') scale(.9)" d="'+LEAF+'"/>'});
    s+='</g>';
   });
   s+='<defs><clipPath id="skc'+uid+'"><rect x="-1000" y="0" width="'+(1000+w.x)+'" height="1000"/></clipPath></defs>'+
@@ -719,7 +733,7 @@ function mount(el,project,opt){
   var vw=vp.clientWidth,vh=vp.clientHeight,keep=Math.min(120,vw/3,vh/3);
   view.x=Math.max(keep-M.w*view.k,Math.min(vw-keep,view.x));view.y=Math.max(keep-M.bot*view.k,Math.min(vh-keep-M.top*view.k,view.y));
   world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';
-  var z=$('[data-z=fit]');var here=away();z.textContent=here?'Here':'Fit';z.setAttribute('aria-label',here?'Here: back to the next thing to do':'Fit: show as much of the map as stays readable');
+  var z=$('[data-z=fit]');var here=away();z.textContent=here?'Here':'Fit';z.setAttribute('aria-label',here?'Here: back to the next thing to do':'Fit: show the whole map');
   var b=vp.querySelector('.sk-bubble'),q=b&&spot();if(!b)return;
   if(sheet(b)){b.style.left=b.style.top='';return}
   if(resetting){b.style.left=Math.max(12,(vp.clientWidth-b.offsetWidth)/2)+'px';b.style.top=Math.max(12,(vp.clientHeight-b.offsetHeight)/2)+'px';return}
@@ -735,8 +749,8 @@ function mount(el,project,opt){
  function away(){return fitted&&where==='all'&&big()}
  function fit(){
   var w=vp.clientWidth,h=vp.clientHeight,H=M.bot-M.top;if(!w||!h)return;
-  /* “Fit” never makes a long project too small to read: it shows as much as it can, and the rest is one slide away. Zooming out by hand does show all of it */
-  view.k=big()?Math.max(.5,whole()):whole();
+  /* “Fit” always shows the whole map, also when that makes the words small. Then the button says “Here”, and leads back to the next thing to do */
+  view.k=whole();
   if(big()&&where==='here')view.k=Math.max(near(),Math.min(1,h/H));
   if(M.w*view.k>w+1){
    var st=statuses(p),up=next(p,st).now,t=up?up.task:p.tasks.filter(function(t){return st[t.id]==='doing'})[0],q=t?pos(t):{x:walk.x,y:walk.y},mid=t?(q.y+NH/2+p.stops[t.stop].y)/2:q.y+90;

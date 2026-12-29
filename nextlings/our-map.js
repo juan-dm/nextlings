@@ -1,9 +1,9 @@
-/* The real map of the project that made Nextlings, as it was on 27 December 2026. It is a copy: private details, plans and quotes
+/* The real map of the project that made Nextlings, as it was on 29 December 2026. It is a copy: private details, plans and quotes
    from the chats were taken out by hand, and it does not change by itself. The map is a comment, so nothing in it runs */
 (function(f){
  var v=String(f),text=v.slice(v.indexOf('/*')+2,v.lastIndexOf('*/'));
  window.NextlingsView(document.getElementById('own'),[{letter:'A',folder:'Nextlings',text:text}],{tag:'Real map',home:'index.html',
-  text:'A copy from 27 December, private details removed. “You” is the person who makes Nextlings.',label:'Map your own project',go:function(){location.href='your-map.html'}});
+  text:'A copy from 29 December, private details removed. “You” is the person who makes Nextlings.',label:'Map your own project',go:function(){location.href='your-map.html'}});
 })(function(){/*
 NEXTLINGS MAP 2
 PROJECT: Nextlings
@@ -42,16 +42,11 @@ DETAILS: One egg follows the scroll and hatches at the end. You rejected the ver
 TASK 4: Make the map look calmer
 CHAT: Map page polish
 STAGE: Design
-STATUS: needs me
+STATUS: done
 KIND: design
 AFTER: 2
-NOTE: The map has a plain font and less decoration, and waits for your opinion.
+NOTE: You keep the new, calmer look of the map.
 DETAILS: You found the map page not clean enough. The tree and chicks stayed the same. The font is plain, the symbols behind the map are gone, and only tasks that need you are white.
-QUESTION: Is the calmer look of the map right?
-OPTIONS: Yes, keep it | Change something | Go back to the old look
-WHY: The cover and the scroll film need new pictures once the look is final.
-SUGGESTION: Yes, keep it
-BECAUSE: It is easier to read. The downside is that it looks less like the comic front page.
 
 TASK 5: Choose the chicks' accessories
 CHAT: Chick variations
@@ -68,19 +63,19 @@ STATUS: done
 KIND: code
 AFTER: 2
 NOTE: The map follows a project folder by itself.
-DETAILS: At first the page did not open for you, because the app was in another folder. Now everything it needs is next to the map. The AI also shows its progress during long work, and your answers are copied with one click.
+DETAILS: The AI keeps one text file in the project folder, and every chat there shares it. The page reads that file only as text and never runs anything in it. At first it did not open for you, because the app was in another folder. Now everything it needs is next to the map.
 CHECKED: The map opens for you, in Chrome, and in Safari's engine.
 CHECKED: Two AI tools kept a map of 28 tasks right, also during one long turn.
 NOT CHECKED: Firefox, a real phone, and a project of many weeks.
 
 TASK 7: Choose the cover picture
-CHAT: Website and launch
+CHAT: Map or checklist
 STAGE: Launch
-STATUS: later
+STATUS: done
 KIND: design
 AFTER: 4, 5
-NOTE: Three covers are ready, but they show the old map.
-DETAILS: The pictures need to be made again once the look of the map is final.
+NOTE: The cover is the slogan with the Build nest beside it.
+DETAILS: You chose it from four versions. It shows a real part of the map, and the slogan stays readable when the picture is small.
 
 TASK 9: Put the site online
 CHAT: Website and launch
@@ -96,29 +91,37 @@ CHECKED: The front page, the sample and a map in a project folder work at the re
 NOT CHECKED: A real phone, and other browsers than Chrome.
 
 TASK 12: Make the code public
-CHAT: Website and launch
+CHAT: Map or checklist
 STAGE: Launch
-STATUS: not started
+STATUS: done
 KIND: check
-AFTER: 13
-NOTE: The contest asks for this, so it comes right before you submit.
+AFTER: 9
+NOTE: The code is public on GitHub, with the MIT licence.
+DETAILS: It keeps the real history of the work. Private details were left out first.
+CHECKED: The page, its pictures and the licence show for someone who is not signed in.
+CHECKED: A fresh download from GitHub passes all 50 tests.
 
 TASK 13: Make the video
-CHAT: Website and launch
+CHAT: Video
 STAGE: Launch
-STATUS: working
+STATUS: done
 KIND: design
 AFTER: 9
-NOTE: The script comes first, then the recording.
-DETAILS: It is a story with a real demo. It must be under 3 minutes and show the product working.
+NOTE: The video is ready. It goes online together with the article.
+DETAILS: A real AI got your pasted answer and marked the task done in 37 seconds. Only the waiting is cut, and the picture says so. It also shows what the testers said.
+CHECKED: It is under 3 minutes, and a listening tool understood every spoken line.
 
 TASK 14: Write the article and submit
+CHAT: Article
 STAGE: Launch
-STATUS: not started
+STATUS: needs me
 KIND: plan
 AFTER: 12, 13
-NOTE: Submit before 16 January 2027.
-DETAILS: The article links to the site, the code and the video.
+NOTE: The article is written. Submit before 16 January 2027.
+DETAILS: Your AI wrote it from the notes of this project. Only you know if every sentence about you is right.
+QUESTION: Is everything in the article true?
+OPTIONS: Yes, keep it | Something has to change
+WHY: You can submit once the article is right.
 
 TASK 15: Build the desktop app
 STAGE: Build
@@ -132,52 +135,34 @@ STAGE: Build
 STATUS: done
 KIND: code
 AFTER: 6
-NOTE: The AI now picks 3 to 6 nests that fit the project.
-DETAILS: A trip got Plan, Book and Pack. A cookbook got Recipes, Photos, Print and Gift. Apps and websites keep the same five nests, and old maps still work.
+NOTE: The AI now picks 3 to 6 nests that fit the project. It is on the website.
+DETAILS: A trip got Plan, Book and Pack. A cookbook got Recipes, Photos, Print and Gift. Apps and websites keep the same five nests, and old maps still work. The last nest is the moment it was all for, such as Travel.
 CHECKED: Two AI tools made good maps of a trip, a wedding, a cookbook and a website.
-CHECKED: All old checks and 29 new ones pass.
+CHECKED: A wedding with 20 tasks and a house move stayed right over several chats.
 NOT CHECKED: A project that runs for weeks.
 
-TASK 17: Publish the flexible nests
-CHAT: Website and launch
-STAGE: Launch
-STATUS: done
-KIND: code
-AFTER: 9, 16
-NOTE: The new version is on the website.
-DETAILS: First the weak points were fixed. The last nest is now the moment it was all for, such as Travel. Designer and Builder are called Artist and Maker when the project is not software.
-RESULT: https://nextlings.amplify.app
-CHECKED: All 25 checks pass at the real address.
-CHECKED: A wedding with 20 tasks and a house move stayed right over several chats.
-NOT CHECKED: A real phone, and a project that runs for weeks.
-
-TASK 18: Update the website text
-CHAT: Website and launch
-STAGE: Launch
-STATUS: done
-KIND: make
-AFTER: 17
-NOTE: The new text is on the website.
-DETAILS: The text now says that the steps fit any project, and that on your own map you still paste your answer in the chat. The design did not change.
-RESULT: https://nextlings.amplify.app
-CHECKED: All 25 checks pass at the real address.
-
-TASK 19: Test a share button
+TASK 19: Share a map by link
 CHAT: Share and show the map
 STAGE: Build
-STATUS: working
+STATUS: done
 KIND: make
-AFTER: 22
-NOTE: A button that gives you a link to show your map to someone else.
-DETAILS: Nothing is saved online unless you press it and say yes twice. If the test fails, the button is dropped.
+AFTER: 9
+NOTE: A button gives you a link to show your map to someone else.
+DETAILS: Shared maps are kept in a Postgres database on Amplify. A visitor can only save, open or delete one map, and a link ends after 90 days. Nothing is saved online unless you press the button and say yes twice.
+RESULT: https://nextlings.amplify.app/your-map.html
+CHECKED: 42 of 42 steps in a browser on the real website, from the button to a deleted link.
+NOT CHECKED: A real phone.
 
 TASK 20: Let other people try it
-CHAT: Share and show the map
+CHAT: Map or checklist
 STAGE: Test
-STATUS: later
+STATUS: done
 KIND: people
 AFTER: 9
-NOTE: They map a project of their own and say what worked and what did not.
+NOTE: Five people who build with AI tried it. All five find it easier to keep track.
+DETAILS: All five had lost track of a project before, and all five will keep using it. It was a short round with projects that were only planned, so saved time was not measured.
+CHECKED: Five shared maps open on the real website and show the right next step.
+NOT CHECKED: Use over several days or weeks.
 
 TASK 22: Show the real map online
 CHAT: Share and show the map
@@ -187,6 +172,105 @@ KIND: make
 AFTER: 9
 NOTE: You are looking at it.
 DETAILS: The sample is made up. This page shows the map that the AI kept while it built Nextlings. Private details were taken out first.
+
+TASK 24: Try the site on a real phone
+CHAT: Share and show the map
+STAGE: Test
+STATUS: needs me
+KIND: people
+AFTER: 9
+NOTE: Everything was only tested in phone size on a computer.
+DETAILS: Open the front page, the sample, the real map and a shared link on your phone.
+QUESTION: Does the website work well on your phone?
+OPTIONS: Yes, all fine | Something looks wrong
+
+TASK 25: Choose who Nextlings is for
+CHAT: Video
+STAGE: Plan
+STATUS: done
+KIND: plan
+NOTE: Nextlings is for people who build with AI and are not programmers.
+DETAILS: You chose this without the word apps, so it covers everything people build with AI.
+
+TASK 26: Sharpen the message
+CHAT: Sharpen the message
+STAGE: Plan
+STATUS: done
+KIND: plan
+AFTER: 25
+NOTE: Your AI updates one living map, so you can keep track and know what is next.
+DETAILS: "Control panel" is out, because you cannot steer the chats from the map yet.
+
+TASK 27: Align everything with the message
+CHAT: Sharpen the message
+STAGE: Launch
+STATUS: done
+KIND: make
+AFTER: 26
+NOTE: The website, the code page and the video all say the same thing.
+
+TASK 29: Add tests to the public code
+CHAT: Map or checklist
+STAGE: Build
+STATUS: done
+KIND: check
+NOTE: 50 small automatic tests check the rules of the map.
+DETAILS: They check the order in "Next", how a map is read, and what is left out when you share one.
+CHECKED: All 50 pass, also in a clean copy of the code.
+CHECKED: Five mistakes made on purpose were all caught.
+NOT CHECKED: The pages in a browser and the online database are not part of these tests.
+
+TASK 30: Fix sharing a second map
+CHAT: Map or checklist
+STAGE: Build
+STATUS: done
+KIND: make
+AFTER: 19
+NOTE: Every project now has its own map, its own link and a button to open it.
+DETAILS: A tester found this. A second pasted project was added to the first map, so its link opened under the first name. A map that is mixed already can be split with one click.
+CHECKED: Five mixed projects were split, opened and shared on the real website: 51 of 51 steps good.
+
+TASK 31: Show which task to start
+CHAT: Map or checklist
+STAGE: Build
+STATUS: done
+KIND: make
+AFTER: 20
+NOTE: When nothing needs you, "Next" now names the task to start with.
+DETAILS: The testers' maps showed that "Next" was empty for a project that was only planned. Now it picks the open task that most other tasks wait for.
+CHECKED: All 26 agreed situations give the right next step.
+
+TASK 33: Test what strangers can do
+CHAT: Share and show the map
+STAGE: Test
+STATUS: done
+KIND: check
+AFTER: 19
+NOTE: A stranger can open a shared map with its link, but cannot list, change or delete maps.
+DETAILS: The table with the maps is closed to every visitor. Three small functions are the only way in: save, open and delete one map. Deleting needs a secret key that stays in the browser of the person who shared it.
+CHECKED: 16 of 16 stranger checks pass on the real website.
+CHECKED: 41 of 41 checks of the database rules pass.
+
+TASK 34: Stop the firewall refusing maps
+CHAT: Share and show the map
+STAGE: Test
+STATUS: done
+KIND: check
+AFTER: 19
+NOTE: Amplify's firewall refused some maps, because normal software text looked like an attack.
+DETAILS: Sharing worked on the computer, but some maps failed on the test address. Text such as ../ or 127.0.0.1 is normal in software projects, and the firewall blocks it. Now the map is encoded before it is sent, and the database unpacks and checks it.
+CHECKED: Sharing passes 42 of 42 steps on the test address and on the real website.
+
+TASK 35: Fix how big maps are drawn
+CHAT: Big maps
+STAGE: Build
+STATUS: done
+KIND: make
+AFTER: 4
+NOTE: Lines no longer run behind other tasks, and "Fit" shows the whole map.
+DETAILS: In a nest with more than 6 tasks, a line could run behind another task, so tasks looked linked that were not. This map had the fault itself.
+CHECKED: No line passes behind a task on nine test maps, also with 28 tasks in one nest.
+CHECKED: "Fit" shows every task in four window sizes.
 
 END OF MAP
 */});

@@ -6,14 +6,13 @@ For people who build with AI and aren't programmers. Your AI updates one living 
 
 - **Website:** <https://nextlings.amplify.app>
 - **Sample:** <https://nextlings.amplify.app/sample.html>
-- **A real run, played again:** <https://nextlings.amplify.app/run.html>
 - **The real map of how Nextlings was made:** <https://nextlings.amplify.app/our-map.html>
 
 Made for the AWS Amplify Your Ideas Competition.
 
-![A question on the map gets an answer, the AI works, and the map changes by itself: an egg hatches and Chief walks on](docs/pictures/run.gif)
+![The real map of the Nextlings project: a tree branch with nests, one task that needs an answer, and the one thing to do next at the top](docs/pictures/real-map.png)
 
-*From a real recording: one answer, 37 seconds of work by an AI, played faster.*
+*The real map of this project on 27 December, with private details removed.*
 
 ## The problem
 

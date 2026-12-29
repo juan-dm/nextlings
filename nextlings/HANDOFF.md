@@ -12,9 +12,8 @@ How a change gets on the screen:
 ## Start here
 
 1. Open `sample.html` in a browser, and press "Take me there".
-2. Open `run.html`. It plays a real recording inside the same map.
-3. Read `design-system/README.md` for the look, the four connection types and the wording rules.
-4. Read `design-system/components/Workspace/README.md` for the data format.
+2. Read `design-system/README.md` for the look, the four connection types and the wording rules.
+3. Read `design-system/components/Workspace/README.md` for the data format.
 
 ## Where things are
 
@@ -22,8 +21,7 @@ How a change gets on the screen:
 - `motion.js`: everything that moves on the front page. The first screen stands still while the scroll puts the six chats in order and walks down them (`pile.show(mix, at)` in `home.js` draws each moment; nothing needs a click). On screens up to 1080 wide only Chief and the chats stand still. One egg follows the scroll from the title to the chicks. Remove this one file and the page stands still, with everything visible. The same happens for people who ask their computer for less motion
 - The background symbols (`GlyphGround`) are always visible in the front page's top bar. Below it they show only around the mouse pointer (`#peek`, in `home.js`). On touch screens the first screen shows them all the time
 - Until the visitor moves for the first time, the page below the first screen stands still and complete (`still` in `motion.js`). So a picture of the whole page, or a program that reads it, never sees an empty map. `#cue` (“Scroll to follow the egg”) shows until the first scroll
-- `run.html`, `run.css`, `run.js`: a real recording of 27 December, played again. The words come from the recording, the real app draws them (`replay` in the settings of `Workspace` leaves the visitor's clipboard alone), and only the waiting is shorter. The chat is drawn
-- `test.html`, `test.css`, `test.js`, `test-projects.js`: the timed test, for anyone who wants to try it. The round with eight people is in `../tests/timed/`
+- `test.html`, `test.css`, `test.js`, `test-projects.js`: the timed test, for anyone who wants to try it. The round with eight people is in `../tests/timed/`. The map in it uses `replay` in the settings of `Workspace`, which leaves the visitor's clipboard alone
 - `404.html`: for a wrong address. `spa_fallback` in `../amplify.jsonc` shows it. `cover.png` is the picture when somebody shares a link
 - `our-map.html`, `our-map.js`, `view.js`: the real map of how Nextlings was made, to look at. A cleaned copy from 29 December, changed by hand: it never reads this project's own map. `view` in the settings of `Workspace` takes away everything that answers, adds or closes
 - `your-map.html`, `your-map.css`, `your-map.js`: map your own project, in two ways. Everything stays in this browser unless you share it, and the page is not allowed to connect to anything

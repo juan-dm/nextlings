@@ -1076,7 +1076,7 @@ main {
     gap: 16px 14px;
   }
 }
-@media (min-width: 1081px) and (max-height: 790px) {
+@media (min-width: 1081px) and (max-height: 900px) {
   .cue {
     top: 16px;
     bottom: auto;
